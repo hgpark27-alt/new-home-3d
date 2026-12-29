@@ -35,7 +35,8 @@ button.on{background:var(--on);color:#fff}
 .seg button.on{background:#fff;color:var(--tint-ink);box-shadow:0 1px 3px rgba(60,40,20,.15)}
 .rooms button{flex:1 1 auto;padding:0 10px}
 .sp{flex:1}
-.sun input{flex:1;min-width:90px;height:44px;accent-color:#c98a2b}
+.sun{flex-wrap:nowrap!important}
+.sun input{flex:1;min-width:50px;height:44px;accent-color:#c98a2b}
 .sun b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 .foot{margin-top:8px;font-size:10px;color:var(--sub);text-align:center}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:72vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;
@@ -61,16 +62,19 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 #compass .dial span{position:absolute;left:0;right:0;top:-1px;text-align:center;font-size:9px;font-weight:700;color:#c0392b;display:none}
 #compass b{font-size:13px;font-variant-numeric:tabular-nums;min-width:62px}
 @media (pointer:coarse){#joy.walk{display:block}}
-.tray{display:none;gap:6px}
-.fcat{display:none}
-.tray button[hidden]{display:none}
-.fcat button{padding:0 10px}
+.tray{display:none;gap:6px;flex-wrap:wrap;align-content:flex-start;max-height:118px;overflow-y:auto;overscroll-behavior:contain}
 .tray::-webkit-scrollbar{display:none}
-.tray button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;touch-action:none;padding:0 12px}
+.tray button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;touch-action:pan-y;padding:0 12px}
 .tray button small{font-size:11px;font-weight:500;color:var(--sub)}
 .fsel{display:none}
 #selN{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.furn #lens,body.furn #bSit,body.furn #bMan{display:none} body.furn .tray{display:flex} body.furn .fcat{display:flex} body.furn .fsel{display:flex} body.furn .rooms{display:none}
+body.furn #lens,body.furn #bSit,body.furn #bMan{display:none} body.furn .tray{display:flex} body.furn .fsel{display:flex} body.furn .rooms{display:none}
+body.min .bar .row:not(:first-child){display:none!important}
+.bar{padding-right:68px}
+#gear{position:fixed;right:12px;bottom:max(10px,env(safe-area-inset-bottom));z-index:7;width:48px;height:48px;padding:0;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;background:var(--tint);box-shadow:0 1px 4px rgba(60,40,20,.18)}
+#gear svg{width:24px;height:24px}
+body.noui header,body.noui .bar,body.noui #compass,body.noui #joy,body.noui #sheet{display:none!important}
 @media (prefers-reduced-motion:reduce){#sheet{transition:opacity .2s}button{transition:none}}
 </style>
 </head>
@@ -82,6 +86,7 @@ body.furn #lens,body.furn #bSit,body.furn #bMan{display:none} body.furn .tray{di
 </header>
 <div id="compass"><div class="dial"><i></i><span>N</span></div><b id="cmpV"></b></div>
 <div id="joy"><i></i></div>
+<button id="gear" aria-label="화면 버튼 숨기기·보이기"><svg viewBox="0 0 24 24" fill="none" stroke="#5b4126" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <div class="bar">
   <div class="row">
     <div class="seg"><button id="mWalk" class="on">걷기</button><button id="mTop">위에서</button><button id="mFurn">가구</button></div>
@@ -90,10 +95,10 @@ body.furn #lens,body.furn #bSit,body.furn #bMan{display:none} body.furn .tray{di
     <button id="bSit" title="Ctrl 누르고 있으면 앉기">앉기</button>
     <button id="bMan">사람 170</button>
     <button id="bDim">치수</button>
+    <button id="bMin" aria-expanded="true">메뉴 접기</button>
   </div>
   <div class="row sun"><div class="seg" id="season"><button data-d="355">겨울</button><button data-d="79" class="on">봄·가을</button><button data-d="172">여름</button></div>
     <input type="range" id="hour" min="6" max="19" step="0.25" value="13"><b id="hourV">13:00</b></div>
-  <div class="row"><div class="seg fcat" id="fcat"></div></div>
   <div class="row tray" id="tray"></div>
   <div class="row fsel"><span id="selN">가구를 끌어다 놓으세요</span><span class="sp"></span><button id="fRot">돌리기</button><button id="fDel">빼기</button><button id="fReset">처음대로</button></div>
   <div class="row rooms" id="rooms"></div>
@@ -55373,6 +55378,9 @@ function setMode(m){mode=m;[['mWalk','walk'],['mTop','top'],['mFurn','furn']].fo
 document.getElementById('mWalk').onclick=()=>setMode('walk');
 document.getElementById('mTop').onclick=()=>setMode('top');
 document.getElementById('mFurn').onclick=()=>setMode('furn');
+const bMin=document.getElementById('bMin');
+bMin.onclick=()=>{const m=document.body.classList.toggle('min');bMin.textContent=m?'메뉴 펴기':'메뉴 접기';bMin.setAttribute('aria-expanded',String(!m));resize()};
+document.getElementById('gear').onclick=()=>{document.body.classList.toggle('noui');resize()};
 document.querySelectorAll('#lens button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lens button').forEach(x=>x.classList.toggle('on',x===b));LENS=+b.dataset.f;
   document.getElementById('sub').textContent=`전용 49.63㎡ · 천장 2.4m · ${LENS}mm`;resize()});
 const bSit=document.getElementById('bSit');const setSit=v=>{sit=v;bSit.classList.toggle('on',v)};
@@ -55387,9 +55395,10 @@ document.getElementById('bClose').onclick=()=>sheet.classList.remove('open');
 const RAD=.2;
 const hit=(x,z)=>COL.concat(furnCol(),DOORS.filter(d=>!d.open).map(d=>d.col)).some(([a,b,c,d])=>x+RAD>a&&x-RAD<c&&z+RAD>b&&z-RAD<d);
 function moveBy(dx,dz){if(!hit(pos.x+dx,pos.z))pos.x+=dx;if(!hit(pos.x,pos.z+dz))pos.z+=dz}
+const cap=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}};   // 이미 떼진 손가락이면 무시
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let drag=null, target=null;
-cv.addEventListener('pointerdown',e=>{if(mode!=='walk')return;drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{if(mode!=='walk')return;drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,id:e.pointerId};cap(e)});
 cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const k=(cam.fov*Math.PI/180)/cv.clientHeight;
   yaw+= (e.clientX-drag.x)*k; pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag.y)*k)); drag.x=e.clientX;drag.y=e.clientY});
 const ray=new THREE.Raycaster();
@@ -55408,12 +55417,12 @@ function jmove(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-56,
 const CAT={
   bedS:{n:'싱글 침대',w:1.0,d:2.0,h:.62,k:'bed'}, bedSS:{n:'슈퍼싱글',w:1.1,d:2.0,h:.62,k:'bed'}, bedQ:{n:'퀸 침대',w:1.5,d:2.0,h:.62,k:'bed'}, bedK:{n:'킹 침대',w:2.0,d:2.0,h:.62,k:'bed'},
   sofa2:{n:'2인 소파',w:1.6,d:.85,h:.8,k:'sofa'}, sofa3:{n:'3인 소파',w:2.0,d:.9,h:.8,k:'sofa'},
-  desk100:{n:'책상',w:1.0,d:.5,h:.73,k:'desk'}, desk120:{n:'책상',w:1.2,d:.6,h:.73,k:'desk'}, desk160:{n:'컴퓨터 책상',w:1.6,d:.7,h:.73,k:'desk'}, table80:{n:'식탁',w:.8,d:.8,h:.72,k:'desk'},
-  chairO:{n:'사무 의자',w:.6,d:.6,h:.5,k:'ochair'}, chairD:{n:'식탁 의자',w:.45,d:.5,h:.46,k:'dchair'}, stool:{n:'스툴',w:.35,d:.35,h:.46,k:'stool'},
+  desk100:{n:'책상',w:1.0,d:.5,h:.73,k:'desk'}, desk120:{n:'책상',w:1.2,d:.6,h:.73,k:'desk'}, desk160:{n:'컴퓨터 책상',w:1.6,d:.7,h:.73,k:'desk'}, table80:{n:'식탁',w:.8,d:.8,h:.72,k:'desk'}, table120:{n:'식탁',w:1.2,d:.75,h:.72,k:'desk'}, table140:{n:'식탁',w:1.4,d:.8,h:.72,k:'desk'}, lowTable:{n:'좌식 테이블',w:.8,d:.6,h:.35,k:'desk'},
+  chairO:{n:'사무 의자',w:.6,d:.6,h:.5,k:'ochair'}, chairD:{n:'식탁 의자',w:.45,d:.5,h:.46,k:'dchair'}, stool:{n:'스툴',w:.35,d:.35,h:.46,k:'stool'}, barStool:{n:'바 스툴',w:.4,d:.4,h:.75,k:'stool'},
   tvStand:{n:'TV 거실장',w:1.6,d:.4,h:.45,k:'cab'}, tv55:{n:'TV 55인치',w:1.23,d:.25,h:.78,k:'tv',stack:1}, tv65:{n:'TV 65인치',w:1.45,d:.3,h:.9,k:'tv',stack:1},
   litter:{n:'고양이 화장실',w:.7,d:.4,h:.42,k:'litter'}, catTower:{n:'캣타워',w:.5,d:.5,h:.6,k:'cattower'},
   standbyme:{n:'삼탠바이미 M5',w:.72,d:.5,h:.08,k:'standtv'},   // 32인치 모니터 + 바퀴 스탠드, 화면 높이 약 0.95~1.37m
-  micro:{n:'전자레인지',w:.48,d:.36,h:.28,k:'micro',stack:1}, drawer:{n:'서랍장',w:.8,d:.45,h:.8,k:'cab'}, shelf:{n:'책장',w:.8,d:.3,h:1.8,k:'shelf'},
+  micro:{n:'전자레인지',w:.48,d:.36,h:.28,k:'micro',stack:1}, drawer:{n:'서랍장',w:.8,d:.45,h:.8,k:'cab'}, night:{n:'협탁',w:.45,d:.4,h:.5,k:'cab'}, hanger:{n:'행거',w:1.0,d:.45,h:1.6,k:'hanger'}, shelf:{n:'책장',w:.8,d:.3,h:1.8,k:'shelf'},
 };
 const FM={black:new THREE.MeshStandardMaterial({color:'#1d1f22',roughness:.4}),sofa:new THREE.MeshStandardMaterial({color:'#9aa3a6',roughness:1}),
   duvet:new THREE.MeshStandardMaterial({color:'#c9b9a3',roughness:1}),white:new THREE.MeshStandardMaterial({color:'#f1efe9',roughness:.6})};
@@ -55428,7 +55437,8 @@ function model(t){const c=CAT[t],g=new THREE.Group(),w=c.w/2,d=c.d/2;
   else if(c.k==='desk'){lb(g,-w,-d,w,d,c.h-.03,c.h,M.oak);[[-w+.03,-d+.03],[w-.06,-d+.03],[-w+.03,d-.06],[w-.06,d-.06]].forEach(([x,z])=>lb(g,x,z,x+.03,z+.03,0,c.h-.03,M.dark))}
   else if(c.k==='ochair'){lb(g,-.24,-.23,.24,.23,.44,.5,M.dark);lb(g,-.23,.2,.23,.25,.5,1.0,M.dark);lc(g,.03,.04,.44,0,0,M.steel);lc(g,.3,0,.04,0,0,M.dark,5)}
   else if(c.k==='dchair'){lb(g,-w,-d,w,d,.42,.46,M.oak);lb(g,-w,d-.04,w,d,.46,.85,M.oak);[[-w,-d],[w-.03,-d],[-w,d-.03],[w-.03,d-.03]].forEach(([x,z])=>lb(g,x,z,x+.03,z+.03,0,.42,M.oak))}
-  else if(c.k==='stool'){lc(g,.17,.42,.46,0,0,M.oak);lc(g,.025,0,.42,0,0,M.steel);lc(g,.15,0,.02,0,0,M.dark)}
+  else if(c.k==='stool'){const r=c.w/2-.02;lc(g,r,c.h-.04,c.h,0,0,M.oak);lc(g,.025,0,c.h-.04,0,0,M.steel);lc(g,r*.9,0,.02,0,0,M.dark);if(c.h>.6)lc(g,r*.8,.28,.3,0,0,M.steel)}
+  else if(c.k==='hanger'){[-w+.02,w-.05].forEach(x=>{lb(g,x,-.015,x+.03,.015,0,c.h,M.steel);lb(g,x-.01,-d,x+.04,d,0,.03,M.steel)});lb(g,-w,-.015,w,.015,c.h-.03,c.h,M.steel);lb(g,-w+.05,-d+.05,w-.05,d-.05,.2,.22,M.steel)}
   else if(c.k==='cab'){lb(g,-w,-d,w,d,.05,c.h,FM.white);lb(g,-w+.02,-d+.02,w-.02,d-.02,0,.05,M.dark);const n=Math.max(2,Math.round(c.w/.4));
     for(let i=1;i<n;i++)lb(g,-w+c.w*i/n-.003,d,-w+c.w*i/n+.003,d+.003,.07,c.h-.02,M.dark)}
   else if(c.k==='shelf'){lb(g,-w,-d,-w+.02,d,0,c.h,M.oak);lb(g,w-.02,-d,w,d,0,c.h,M.oak);lb(g,-w,-d,w,-d+.01,0,c.h,M.oak);for(let i=0;i<=5;i++)lb(g,-w,-d,w,d,i*(c.h-.02)/5,i*(c.h-.02)/5+.02,M.oak)}
@@ -55459,15 +55469,14 @@ function furnCol(){return items.filter(it=>!CAT[it.t].stack).map(it=>{const r=re
 function place(it){it.g.position.set(it.x,baseY(it),it.z);it.g.rotation.y=it.r*Math.PI/2;if(it===sel)showSel()}
 function showSel(){if(!sel){selMesh.visible=false;return}const r=rectOf(sel);selMesh.scale.set(r.x1-r.x0+.08,r.z1-r.z0+.08,1);selMesh.position.set(sel.x,.012,sel.z);selMesh.visible=true}
 function addItem(t,x,z,r=0){const it={id:++uid,t,x,z,r,g:model(t)};it.g.traverse(o=>{if(o.isMesh)o.userData.item=it});fGroup.add(it.g);items.push(it);place(it);return it}
-function removeItem(it){fGroup.remove(it.g);items=items.filter(o=>o!==it);if(sel===it)select(null)}
+function removeItem(it){fGroup.remove(it.g);it.g.traverse(o=>{const i=ARROWS.indexOf(o);if(i>=0)ARROWS.splice(i,1)});items=items.filter(o=>o!==it);if(sel===it)select(null)}
 function select(it){sel=it;showSel();const n=document.getElementById('selN');if(n)n.textContent=it?`${CAT[it.t].n} ${Math.round(CAT[it.t].w*100)}×${Math.round(CAT[it.t].d*100)}`:'가구를 끌어다 놓으세요';
   ['fRot','fDel'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=!it;if(b)b.style.opacity=it?1:.4})}
-const KEY='nh3d-furn-v1';
-function save(){try{localStorage.setItem(KEY,JSON.stringify(items.map(({t,x,z,r})=>({t,x:+x.toFixed(3),z:+z.toFixed(3),r}))))}catch(e){}}
+function save(){}   // 저장 안 함: 열 때마다 처음 배치}
 function defaults(){const dx=(X(378)+X(486))/2, dz=fz(912,TE,1)+.3;
   return [{t:'desk120',x:dx,z:dz,r:0},{t:'chairO',x:dx,z:dz+.7,r:0},{t:'bedK',x:fx(178,TE,1)+1.02,z:Z(1452),r:1}]}
 function load(list){[...items].forEach(removeItem);list.forEach(o=>CAT[o.t]&&addItem(o.t,o.x,o.z,o.r||0))}
-{let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}load(Array.isArray(saved)?saved:defaults())}
+load(defaults());
 const snap=v=>Math.round(v/.05)*.05;
 const BX=[X(178),X(935)],BZ=[Z(912),Z(1588)];
 const clampIt=it=>{const [W,D]=fp(it);it.x=Math.min(BX[1]-W/2,Math.max(BX[0]+W/2,it.x));it.z=Math.min(BZ[1]-D/2,Math.max(BZ[0]+D/2,it.z))};
@@ -55486,8 +55495,8 @@ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.
 cv.addEventListener('pointerdown',e=>{if(mode!=='furn')return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){if(fd){fd=null;save();updateSun()}pan=null;pinch={d:pd(),z:ocam.zoom};e.stopImmediatePropagation();return}
   fRay.setFromCamera(ndc(e),ocam);const h=fRay.intersectObjects(fGroup.children,true)[0];
-  if(!h){select(null);pan={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);return}const it=h.object.userData.item,p=floorPt(e);select(it);fd={it,id:e.pointerId,ox:p?p.x-it.x:0,oz:p?p.z-it.z:0};
-  orbit.enabled=false;cv.setPointerCapture(e.pointerId);e.stopImmediatePropagation()},{capture:true});
+  if(!h){select(null);pan={id:e.pointerId,x:e.clientX,y:e.clientY};cap(e);return}const it=h.object.userData.item,p=floorPt(e);select(it);fd={it,id:e.pointerId,ox:p?p.x-it.x:0,oz:p?p.z-it.z:0};
+  orbit.enabled=false;cap(e);e.stopImmediatePropagation()},{capture:true});
 cv.addEventListener('pointermove',e=>{if(!fd||pinch||e.pointerId!==fd.id)return;const p=floorPt(e);if(!p)return;fd.it.x=snap(p.x-fd.ox);fd.it.z=snap(p.z-fd.oz);clampIt(fd.it);place(fd.it);sunSoon()});
 const endFd=e=>{if(!fd)return;const it=fd.it;fd=null;if(e.type==='pointerup'&&!overCanvas(e))removeItem(it);save();updateSun()};
 cv.addEventListener('pointerup',endFd);cv.addEventListener('pointercancel',endFd);
@@ -55498,22 +55507,21 @@ cv.addEventListener('pointermove',e=>{if(!pan||pinch||e.pointerId!==pan.id)retur
 cv.addEventListener('wheel',e=>{if(mode!=='furn')return;e.preventDefault();ocam.zoom=Math.min(4,Math.max(.8,ocam.zoom*(1-e.deltaY*.0015)));resize()},{passive:false});
 // 목록에서 끌어 넣기 (누르기만 하면 화면 가운데에 놓음)
 const tray=document.getElementById('tray');
-// 종류별 탭: 한 탭의 가구가 한 줄에 다 보이게
-const GROUPS=[['침대',['bedS','bedSS','bedQ','bedK']],['소파·의자',['sofa2','sofa3','chairO','chairD','stool']],['책상',['desk100','desk120','desk160','table80']],
-  ['가전',['tv55','tv65','standbyme','micro']],['수납',['tvStand','drawer','shelf']],['고양이',['litter','catTower']]];
-const fcat=document.getElementById('fcat');
-GROUPS.forEach(([n,ks],i)=>{const b=document.createElement('button');b.textContent=n;if(!i)b.classList.add('on');
-  b.onclick=()=>{fcat.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));tray.querySelectorAll('button').forEach(x=>x.hidden=!ks.includes(x.dataset.t))};fcat.appendChild(b)});
-Object.entries(CAT).forEach(([t,c])=>{const b=document.createElement('button');b.dataset.t=t;b.hidden=!GROUPS[0][1].includes(t);b.innerHTML=`${c.n}<small>${Math.round(c.w*100)}×${Math.round(c.d*100)}</small>`;
+// 가구 목록: 종류 순서대로, 위아래로 넘김. 손가락은 옆으로 끌면 꺼내짐(위아래는 목록 넘기기), 누르면 가운데에 놓임
+const ORDER=['bedS','bedSS','bedQ','bedK','sofa2','sofa3','chairO','chairD','stool','barStool','desk100','desk120','desk160','table80','table120','table140','lowTable',
+  'tv55','tv65','standbyme','micro','tvStand','drawer','night','shelf','hanger','litter','catTower'];
+Object.keys(CAT).forEach(k=>{if(!ORDER.includes(k))ORDER.push(k)});
+ORDER.map(t=>[t,CAT[t]]).forEach(([t,c])=>{const b=document.createElement('button');b.dataset.t=t;b.innerHTML=`${c.n}<small>${Math.round(c.w*100)}×${Math.round(c.d*100)}</small>`;
   let cd=null;
   b.addEventListener('pointerdown',e=>{cd={id:e.pointerId,sx:e.clientX,sy:e.clientY,it:null}});
   b.addEventListener('pointermove',e=>{if(!cd||e.pointerId!==cd.id)return;
-    if(!cd.it&&Math.hypot(e.clientX-cd.sx,e.clientY-cd.sy)>10){try{b.setPointerCapture(e.pointerId)}catch(_){}cd.it=addItem(t,0,0,0);cd.it.g.visible=false}
+    const dx=Math.abs(e.clientX-cd.sx),dy=Math.abs(e.clientY-cd.sy);if(!cd.it&&(e.pointerType==='mouse'?Math.hypot(dx,dy)>10:dx>10&&dx>dy)){try{b.setPointerCapture(e.pointerId)}catch(_){}cd.it=addItem(t,0,0,0);cd.it.g.visible=false}
     if(cd.it){const p=overCanvas(e)&&floorPt(e);cd.it.g.visible=!!p;if(p){cd.it.x=snap(p.x);cd.it.z=snap(p.z);clampIt(cd.it);place(cd.it);select(cd.it)}}});
   b.addEventListener('pointerup',e=>{if(!cd)return;const c0=cd;cd=null;
     if(c0.it){if(!overCanvas(e))removeItem(c0.it);else{select(c0.it);save();updateSun()}return}
     if(Math.hypot(e.clientX-c0.sx,e.clientY-c0.sy)<8){const it=addItem(t,snap(ctr.x+oPan.x),snap(ctr.z+oPan.z),0);clampIt(it);place(it);select(it);save();updateSun()}});
   b.addEventListener('pointercancel',()=>{if(cd&&cd.it)removeItem(cd.it);cd=null});
+  b.addEventListener('contextmenu',e=>e.preventDefault());
   tray.appendChild(b)});
 document.getElementById('fRot').onclick=()=>{if(!sel)return;sel.r=(sel.r+1)%4;clampIt(sel);place(sel);save();updateSun()};
 document.getElementById('fDel').onclick=()=>{if(!sel)return;removeItem(sel);save();updateSun()};
