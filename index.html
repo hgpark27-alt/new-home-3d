@@ -55398,13 +55398,14 @@ function moveBy(dx,dz){if(!hit(pos.x+dx,pos.z))pos.x+=dx;if(!hit(pos.x,pos.z+dz)
 const cap=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}};   // 이미 떼진 손가락이면 무시
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let drag=null, target=null;
-cv.addEventListener('pointerdown',e=>{if(mode!=='walk')return;drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,id:e.pointerId};cap(e)});
-cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const k=(cam.fov*Math.PI/180)/cv.clientHeight;
+cv.addEventListener('pointerdown',e=>{if(mode!=='walk')return;drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse'};cap(e)});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const k=(cam.fov*Math.PI/180)/cv.clientHeight*(drag.touch?1.8:1);
   yaw+= (e.clientX-drag.x)*k; pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag.y)*k)); drag.x=e.clientX;drag.y=e.clientY});
 const ray=new THREE.Raycaster();
-cv.addEventListener('pointerup',e=>{if(!drag)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy);drag=null;if(moved>6)return;
+cv.addEventListener('pointerup',e=>{if(!drag)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy),tol=drag.touch?14:6;drag=null;if(moved>tol)return;
   const rc=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-((e.clientY-rc.top)/rc.height)*2+1),cam);
-  const h=ray.intersectObjects(scene.children,true)[0];if(h&&h.object.userData.door&&h.distance<3.5){const d=h.object.userData.door;d.open=!d.open;return}if(h&&floors.includes(h.object))target=h.point.clone()});
+  const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+  const h=ray.intersectObjects(scene.children,true).find(x=>shown(x.object)&&!x.object.isSprite&&x.object.parent!==patches&&!x.object.userData.arrow);if(h&&h.object.userData.door&&h.distance<3.5){const d=h.object.userData.door;d.open=!d.open;return}if(h&&floors.includes(h.object))target=h.point.clone()});
 // 조이스틱
 const joy=document.getElementById('joy'),knob=joy.querySelector('i');let jv=null;
 joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);jv={x:0,y:0};jmove(e)});
