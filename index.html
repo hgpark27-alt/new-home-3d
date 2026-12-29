@@ -100,7 +100,7 @@ body.noui header,body.noui .bar,body.noui #compass,body.noui #joy,body.noui #she
   <div class="row sun"><div class="seg" id="season"><button data-d="355">겨울</button><button data-d="79" class="on">봄·가을</button><button data-d="172">여름</button></div>
     <input type="range" id="hour" min="6" max="19" step="0.25" value="13"><b id="hourV">13:00</b></div>
   <div class="row tray" id="tray"></div>
-  <div class="row fsel"><span id="selN">가구를 끌어다 놓으세요</span><span class="sp"></span><button id="fRot">돌리기</button><button id="fDel">빼기</button><button id="fReset">처음대로</button></div>
+  <div class="row fsel"><span id="selN">가구를 끌어다 놓으세요</span><span class="sp"></span><button id="fRot">돌리기</button><button id="fDel">빼기</button><button id="fReset">처음대로</button><button id="fKey">저장 켜기</button></div>
   <div class="row rooms" id="rooms"></div>
   <div class="foot">© Rodrigo IT Solutions. All rights reserved.</div>
 </div>
@@ -55422,8 +55422,8 @@ const CAT={
   tvStand:{n:'TV 거실장',w:1.6,d:.4,h:.45,k:'cab'}, tv55:{n:'TV 55인치',w:1.23,d:.25,h:.78,k:'tv',stack:1}, tv65:{n:'TV 65인치',w:1.45,d:.3,h:.9,k:'tv',stack:1},
   litter:{n:'고양이 화장실',w:.77,d:.5,h:.4,k:'litter'}, catTower:{n:'캣타워',w:.5,d:.5,h:.6,k:'cattower'},
   standbyme:{n:'삼탠바이미 M5',w:.72,d:.5,h:.08,k:'standtv'},   // 32인치 모니터 + 바퀴 스탠드, 화면 높이 약 0.95~1.37m
-  micro:{n:'전자레인지',w:.48,d:.36,h:.28,k:'micro',stack:1}, oven:{n:'오븐',w:.35,d:.3,h:.3,k:'micro',stack:1},
-  monitor:{n:'컴퓨터 모니터',w:.62,d:.2,h:.45,k:'monitor',stack:1}, lamp:{n:'책상 스탠드',w:.15,d:.15,h:.45,k:'lamp',stack:1}, drawer:{n:'서랍장',w:.8,d:.45,h:.8,k:'cab'}, night:{n:'협탁',w:.45,d:.4,h:.5,k:'cab'}, hanger:{n:'행거',w:1.0,d:.45,h:1.6,k:'hanger'}, shelf:{n:'책장',w:.8,d:.3,h:1.8,k:'shelf'}, rack95:{n:'선반',w:.95,d:.3,h:.8,k:'shelf'}, shoeRack:{n:'신발장 선반',w:.8,d:.4,h:.9,k:'shelf'},
+  micro:{n:'전자레인지',w:.48,d:.36,h:.28,k:'micro',stack:1}, oven:{n:'오븐',w:.35,d:.3,h:.3,k:'oven',stack:1},
+  monitor:{n:'컴퓨터 모니터',w:.62,d:.2,h:.45,k:'monitor',stack:1}, lamp:{n:'책상 스탠드',w:.25,d:.25,h:.6,k:'lamp',stack:1}, floorLamp:{n:'장스탠드',w:.3,d:.3,h:1.8,k:'flamp'}, drawer:{n:'서랍장',w:.8,d:.45,h:.8,k:'cab'}, night:{n:'협탁',w:.45,d:.4,h:.5,k:'cab'}, hanger:{n:'행거',w:1.0,d:.45,h:1.6,k:'hanger'}, shelf:{n:'책장',w:.8,d:.3,h:1.8,k:'shelf'}, rack95:{n:'선반',w:.95,d:.3,h:.8,k:'wrack'}, shoe50:{n:'신발 선반',w:.5,d:.27,h:.42,k:'shoe'}, shoe70:{n:'신발 선반',w:.7,d:.27,h:.42,k:'shoe'},
 };
 const FM={black:new THREE.MeshStandardMaterial({color:'#1d1f22',roughness:.4}),sofa:new THREE.MeshStandardMaterial({color:'#9aa3a6',roughness:1}),
   duvet:new THREE.MeshStandardMaterial({color:'#c9b9a3',roughness:1}),white:new THREE.MeshStandardMaterial({color:'#f1efe9',roughness:.6})};
@@ -55444,7 +55444,10 @@ function model(t){const c=CAT[t],g=new THREE.Group(),w=c.w/2,d=c.d/2;
     for(let i=1;i<n;i++)lb(g,-w+c.w*i/n-.003,d,-w+c.w*i/n+.003,d+.003,.07,c.h-.02,M.dark)}
   else if(c.k==='shelf'){lb(g,-w,-d,-w+.02,d,0,c.h,M.oak);lb(g,w-.02,-d,w,d,0,c.h,M.oak);lb(g,-w,-d,w,-d+.01,0,c.h,M.oak);const n=Math.max(2,Math.round(c.h/.36));for(let i=0;i<=n;i++)lb(g,-w,-d,w,d,i*(c.h-.02)/n,i*(c.h-.02)/n+.02,M.oak)}
   else if(c.k==='tv'){lb(g,-w,-.03,w,.03,.08,c.h,FM.black);lb(g,-w+.01,.031,w-.01,.033,.09,c.h-.01,new THREE.MeshStandardMaterial({color:'#2b3036',roughness:.2}));lb(g,-.25,-d,.25,d,0,.02,FM.black);lb(g,-.03,-.06,.03,-.03,.02,.3,FM.black)}
-  else if(c.k==='litter'){lb(g,-w,-d,w,d,0,.18,FM.white);lb(g,-w,-d,w,d,.18,.4,new THREE.MeshStandardMaterial({color:'#d8d2c6',roughness:.8}));lc(g,.11,.06,.3,0,d-.005,FM.black).rotation.x=Math.PI/2}
+  else if(c.k==='litter'){const gm=new THREE.MeshStandardMaterial({color:'#d6d8da',roughness:.7}),t=.02;
+    lb(g,-w,-d,w,d,0,.02,gm);lb(g,-w,-d,-w+t,d,0,c.h,gm);lb(g,w-t,-d,w,d,0,c.h,gm);lb(g,-w,-d,w,-d+t,0,c.h,gm);
+    lb(g,-w,d-t,w,d,0,.2,gm);lb(g,-w,d-t,-w*.55,d,.2,c.h,gm);lb(g,w*.55,d-t,w,d,.2,c.h,gm);   // 앞쪽 가운데만 낮게
+    lb(g,-w+t,-d+t,w-t,d-t,.02,.08,new THREE.MeshStandardMaterial({color:'#b9b4aa',roughness:1}))}
   else if(c.k==='cattower'){lc(g,.045,0,H,0,0,M.oak);lc(g,.24,.55,.58,0,0,M.oak,24);lc(g,.17,H-.03,H,0,0,M.oak,20);   // 천장 지지 기둥 + 원판
     [[.95,-1],[1.3,1],[1.75,-1]].forEach(([y,sd],i)=>{const x=sd*.22;lb(g,sd>0?.03:-.25,-.03,sd>0?.25:-.03,.03,y-.04,y,M.oak);
       if(i===1){const bw=new THREE.Mesh(new THREE.SphereGeometry(.17,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),M.oak);bw.material.side=THREE.DoubleSide;bw.position.set(x+.1,y+.12,0);g.add(bw)}
@@ -55455,8 +55458,25 @@ function model(t){const c=CAT[t],g=new THREE.Group(),w=c.w/2,d=c.d/2;
   else if(c.k==='bench'){lb(g,-w,-d,w,d,c.h-.05,c.h,M.oak);[-w+.06,w-.1].forEach(x=>lb(g,x,-d+.02,x+.04,d-.02,0,c.h-.05,M.oak))}
   else if(c.k==='monitor'){lb(g,-.12,-.1,.12,.06,0,.015,FM.black);lb(g,-.025,-.07,.025,-.045,.015,.2,FM.black);lb(g,-w,-.045,w,-.02,.1,c.h,FM.black);
     lb(g,-w+.01,-.0199,w-.01,-.019,.11,c.h-.01,new THREE.MeshStandardMaterial({color:'#2b3036',roughness:.2}))}
-  else if(c.k==='lamp'){lc(g,.07,0,.02,0,0,FM.white,20);lc(g,.008,.02,.38,0,-.03,FM.white,8);const sh=new THREE.Mesh(new THREE.ConeGeometry(.065,.1,20,1,true),new THREE.MeshStandardMaterial({color:'#f1efe9',roughness:.6,side:THREE.DoubleSide}));
-    sh.position.set(0,.4,.02);g.add(sh)}
+  else if(c.k==='lamp'){const gm=new THREE.MeshStandardMaterial({color:'#55585c',roughness:.4,metalness:.4,side:THREE.DoubleSide});   // 관절 팔 스탠드
+    lc(g,.09,0,.015,0,-.05,gm,24);const a1=lb(g,-.008,-.008,.008,.008,0,.36,gm);a1.position.set(0,.19,-.02);a1.rotation.x=.35;
+    const a2=lb(g,-.008,-.008,.008,.008,0,.3,gm);a2.position.set(0,.47,.0);a2.rotation.x=-1.1;
+    const sh=new THREE.Mesh(new THREE.ConeGeometry(.07,.13,20,1,true),gm);sh.position.set(0,.5,.11);sh.rotation.x=-2.4;g.add(sh)}
+  else if(c.k==='flamp'){const gm=new THREE.MeshStandardMaterial({color:'#9a9da0',roughness:.4,metalness:.3});   // 위로 비추는 장스탠드
+    lc(g,.14,0,.02,0,0,gm,24);lc(g,.012,.02,c.h-.12,0,0,gm,8);
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(.15,.03,.14,24,1,true),new THREE.MeshStandardMaterial({color:'#f6efe0',roughness:.6,side:THREE.DoubleSide,emissive:'#f3e2b8',emissiveIntensity:.4}));
+    sh.position.y=c.h-.07;g.add(sh)}
+  else if(c.k==='wrack'){const wm=FM.white,r=d,L=c.w-r;   // 흰색 2단, 한쪽(+x)만 둥근 끝
+    [.38,c.h-.02].forEach(y=>{lb(g,-w,-d,-w+L,d,y,y+.02,wm);lc(g,r,y,y+.02,-w+L,0,wm,24)});
+    [[-w+.03,-d+.03],[-w+.03,d-.03],[-w+L,-d+.03],[-w+L,d-.03]].forEach(([x,z])=>lc(g,.012,0,c.h-.02,x,z,wm,8))}
+  else if(c.k==='shoe'){const wm=new THREE.MeshStandardMaterial({color:'#8a6745',roughness:.8});   // 2단 나무 살 신발 선반
+    [[-w,-d],[w-.03,-d],[-w,d-.03],[w-.03,d-.03]].forEach(([x,z])=>lb(g,x,z,x+.03,z+.03,0,c.h,wm));
+    [.08,c.h-.04].forEach(y=>{lb(g,-w,-d,w,-d+.02,y,y+.02,wm);lb(g,-w,d-.02,w,d,y,y+.02,wm);
+      for(let i=0;i<7;i++){const z=-d+.03+i*(c.d-.06)/6;lb(g,-w+.03,z-.008,w-.03,z+.008,y+.005,y+.02,wm)}})}
+  else if(c.k==='oven'){const sm=new THREE.MeshStandardMaterial({color:'#d3d5d7',roughness:.35,metalness:.15});
+    lb(g,-w,-d,w,d,.015,c.h,sm);[[-w+.03,-d+.03],[w-.05,-d+.03],[-w+.03,d-.05],[w-.05,d-.05]].forEach(([x,z])=>lb(g,x,z,x+.02,z+.02,0,.015,FM.black));
+    lb(g,-w+.03,d,w-.03,d+.004,.04,c.h-.1,new THREE.MeshStandardMaterial({color:'#2b3036',roughness:.15}));lb(g,-w+.05,d+.004,w-.05,d+.02,c.h-.11,c.h-.095,FM.black);
+    [-.1,0,.1].forEach(x=>lc(g,.022,d,d+.02,x,0,sm,16).rotation.x=Math.PI/2);g.children.slice(-3).forEach((m,i)=>m.position.set([-.1,0,.1][i],c.h-.05,d+.01))}
   else if(c.k==='micro'){lb(g,-w,-d,w,d,0,c.h,FM.white);lb(g,-w+.03,d,w-.14,d+.004,.04,c.h-.04,FM.black)}
   // 2D(가구 모드)에서만 보이는 앞쪽 화살표. 의자는 앉는 사람이 보는 쪽
   {const sz=Math.min(.45,Math.min(c.w,c.d)*.55),sh=new THREE.Shape();sh.moveTo(0,-sz*.6);sh.lineTo(sz*.55,sz*.25);sh.lineTo(sz*.18,sz*.25);sh.lineTo(sz*.18,sz*.6);
@@ -55479,11 +55499,34 @@ function addItem(t,x,z,r=0){const it={id:++uid,t,x,z,r,g:model(t)};it.g.traverse
 function removeItem(it){fGroup.remove(it.g);it.g.traverse(o=>{const i=ARROWS.indexOf(o);if(i>=0)ARROWS.splice(i,1)});items=items.filter(o=>o!==it);if(sel===it)select(null)}
 function select(it){sel=it;showSel();const n=document.getElementById('selN');if(n)n.textContent=it?`${CAT[it.t].n} ${Math.round(CAT[it.t].w*100)}×${Math.round(CAT[it.t].d*100)}`:'가구를 끌어다 놓으세요';
   ['fRot','fDel'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=!it;if(b)b.style.opacity=it?1:.4})}
-function save(){}   // 저장 안 함: 열 때마다 처음 배치}
+// 가구 배치는 GitHub 저장소의 layout.json 하나에 저장 (폰·PC·한 파일 버전 모두 같은 배치)
+// 읽기는 열쇠 없이, 쓰기는 이 기기에 넣어 둔 GitHub 열쇠(토큰)로
+const GH='https://api.github.com/repos/hgpark27-alt/new-home-3d/contents/layout.json';
+let ghSha=null, ghT=0;
+const tok=()=>{try{return localStorage.getItem('ghTok')||''}catch(_){return ''}};
+const say=t=>{const b=document.getElementById('fKey');if(b)b.textContent=t};
+const hdr=()=>{const h={Accept:'application/vnd.github+json'};if(tok())h.Authorization='Bearer '+tok();return h};
+const b64e=x=>btoa(unescape(encodeURIComponent(x))), b64d=x=>decodeURIComponent(escape(atob(x.replace(/\s/g,''))));
+const ghGet=()=>fetch(GH+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'});
+async function ghLoad(){try{const r=await ghGet();if(!r.ok){say(tok()?'저장 켜짐':'저장 켜기');return}
+  const j=await r.json();ghSha=j.sha;const L=JSON.parse(b64d(j.content));
+  if(Array.isArray(L.items)&&!fd){load(L.items);select(null);updateSun()}say(tok()?'불러옴':'저장 켜기')}catch(e){say(tok()?'불러오기 실패':'저장 켜기')}}
+function save(){if(!tok())return;clearTimeout(ghT);say('저장 중');ghT=setTimeout(()=>ghPut(0),2000)}
+async function ghPut(retry){const body=JSON.stringify({items:items.map(it=>({t:it.t,x:+it.x.toFixed(3),z:+it.z.toFixed(3),r:it.r}))});
+  try{const r=await fetch(GH,{method:'PUT',headers:hdr(),body:JSON.stringify({message:'가구 배치 저장',content:b64e(body),sha:ghSha||undefined,branch:'main'})});
+    if((r.status===409||r.status===422)&&!retry){const g=await ghGet();if(g.ok)ghSha=(await g.json()).sha;return ghPut(1)}
+    if(r.status===401||r.status===403||r.status===404){say('열쇠 확인');return}
+    if(!r.ok){say('저장 실패');return}
+    ghSha=(await r.json()).content.sha;const d=new Date();say('저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}
+  catch(e){say('저장 실패')}}
+document.getElementById('fKey').onclick=()=>{const v=prompt('GitHub 열쇠(토큰)를 붙여 넣으세요. 이 기기에만 보관됩니다. 비우고 확인하면 지워집니다.',tok());if(v===null)return;
+  try{v.trim()?localStorage.setItem('ghTok',v.trim()):localStorage.removeItem('ghTok')}catch(_){}
+  if(tok()){say('저장 중');ghPut(0)}else say('저장 켜기')};
 function defaults(){const dx=(X(378)+X(486))/2, dz=fz(912,TE,1)+.3;
   return [{t:'desk120',x:dx,z:dz,r:0},{t:'chairO',x:dx,z:dz+.7,r:0},{t:'bedK',x:fx(178,TE,1)+1.02,z:Z(1452),r:1}]}
 function load(list){[...items].forEach(removeItem);list.forEach(o=>CAT[o.t]&&addItem(o.t,o.x,o.z,o.r||0))}
 load(defaults());
+ghLoad();
 const snap=v=>Math.round(v/.05)*.05;
 const BX=[X(178),X(935)],BZ=[Z(912),Z(1588)];
 const clampIt=it=>{const [W,D]=fp(it);it.x=Math.min(BX[1]-W/2,Math.max(BX[0]+W/2,it.x));it.z=Math.min(BZ[1]-D/2,Math.max(BZ[0]+D/2,it.z))};
@@ -55516,7 +55559,7 @@ cv.addEventListener('wheel',e=>{if(mode!=='furn')return;e.preventDefault();ocam.
 const tray=document.getElementById('tray');
 // 가구 목록: 종류 순서대로, 위아래로 넘김. 손가락은 옆으로 끌면 꺼내짐(위아래는 목록 넘기기), 누르면 가운데에 놓임
 const ORDER=['bedS','bedSS','bedQ','bedK','sofa2','sofa3','chairO','chairD','stool','barStool','bench','desk100','desk120','desk160','table80','table120','table140','lowTable','round70',
-  'tv55','tv65','standbyme','monitor','lamp','micro','oven','tvStand','drawer','night','shelf','rack95','shoeRack','hanger','litter','catTower'];
+  'tv55','tv65','standbyme','monitor','lamp','floorLamp','micro','oven','tvStand','drawer','night','shelf','rack95','shoe50','shoe70','hanger','litter','catTower'];
 Object.keys(CAT).forEach(k=>{if(!ORDER.includes(k))ORDER.push(k)});
 ORDER.map(t=>[t,CAT[t]]).forEach(([t,c])=>{const b=document.createElement('button');b.dataset.t=t;b.innerHTML=`${c.n}<small>${Math.round(c.w*100)}×${Math.round(c.d*100)}</small>`;
   let cd=null;
