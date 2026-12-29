@@ -55417,12 +55417,13 @@ function jmove(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-56,
 const CAT={
   bedS:{n:'싱글 침대',w:1.0,d:2.0,h:.62,k:'bed'}, bedSS:{n:'슈퍼싱글',w:1.1,d:2.0,h:.62,k:'bed'}, bedQ:{n:'퀸 침대',w:1.5,d:2.0,h:.62,k:'bed'}, bedK:{n:'킹 침대',w:2.0,d:2.0,h:.62,k:'bed'},
   sofa2:{n:'2인 소파',w:1.6,d:.85,h:.8,k:'sofa'}, sofa3:{n:'3인 소파',w:2.0,d:.9,h:.8,k:'sofa'},
-  desk100:{n:'책상',w:1.0,d:.5,h:.73,k:'desk'}, desk120:{n:'책상',w:1.2,d:.6,h:.73,k:'desk'}, desk160:{n:'컴퓨터 책상',w:1.6,d:.7,h:.73,k:'desk'}, table80:{n:'식탁',w:.8,d:.8,h:.72,k:'desk'}, table120:{n:'식탁',w:1.2,d:.75,h:.72,k:'desk'}, table140:{n:'식탁',w:1.4,d:.8,h:.72,k:'desk'}, lowTable:{n:'좌식 테이블',w:.8,d:.6,h:.35,k:'desk'},
-  chairO:{n:'사무 의자',w:.6,d:.6,h:.5,k:'ochair'}, chairD:{n:'식탁 의자',w:.45,d:.5,h:.46,k:'dchair'}, stool:{n:'스툴',w:.35,d:.35,h:.46,k:'stool'}, barStool:{n:'바 스툴',w:.4,d:.4,h:.75,k:'stool'},
+  desk100:{n:'책상',w:1.0,d:.5,h:.73,k:'desk'}, desk120:{n:'책상',w:1.2,d:.6,h:.73,k:'desk'}, desk160:{n:'컴퓨터 책상',w:1.6,d:.7,h:.73,k:'desk'}, table80:{n:'식탁',w:.8,d:.8,h:.72,k:'desk'}, table120:{n:'식탁',w:1.2,d:.75,h:.72,k:'desk'}, table140:{n:'식탁',w:1.4,d:.8,h:.72,k:'desk'}, lowTable:{n:'좌식 테이블',w:.8,d:.6,h:.35,k:'desk'}, round70:{n:'원형 탁자',w:.7,d:.7,h:.72,k:'round'},
+  chairO:{n:'사무 의자',w:.6,d:.6,h:.5,k:'ochair'}, chairD:{n:'식탁 의자',w:.45,d:.5,h:.46,k:'dchair'}, stool:{n:'스툴',w:.35,d:.35,h:.45,k:'stool'}, barStool:{n:'바 스툴',w:.4,d:.4,h:.75,k:'stool'}, bench:{n:'나무 벤치',w:1.2,d:.35,h:.45,k:'bench'},
   tvStand:{n:'TV 거실장',w:1.6,d:.4,h:.45,k:'cab'}, tv55:{n:'TV 55인치',w:1.23,d:.25,h:.78,k:'tv',stack:1}, tv65:{n:'TV 65인치',w:1.45,d:.3,h:.9,k:'tv',stack:1},
-  litter:{n:'고양이 화장실',w:.7,d:.4,h:.42,k:'litter'}, catTower:{n:'캣타워',w:.5,d:.5,h:.6,k:'cattower'},
+  litter:{n:'고양이 화장실',w:.77,d:.5,h:.4,k:'litter'}, catTower:{n:'캣타워',w:.5,d:.5,h:.6,k:'cattower'},
   standbyme:{n:'삼탠바이미 M5',w:.72,d:.5,h:.08,k:'standtv'},   // 32인치 모니터 + 바퀴 스탠드, 화면 높이 약 0.95~1.37m
-  micro:{n:'전자레인지',w:.48,d:.36,h:.28,k:'micro',stack:1}, drawer:{n:'서랍장',w:.8,d:.45,h:.8,k:'cab'}, night:{n:'협탁',w:.45,d:.4,h:.5,k:'cab'}, hanger:{n:'행거',w:1.0,d:.45,h:1.6,k:'hanger'}, shelf:{n:'책장',w:.8,d:.3,h:1.8,k:'shelf'},
+  micro:{n:'전자레인지',w:.48,d:.36,h:.28,k:'micro',stack:1}, oven:{n:'오븐',w:.35,d:.3,h:.3,k:'micro',stack:1},
+  monitor:{n:'컴퓨터 모니터',w:.62,d:.2,h:.45,k:'monitor',stack:1}, lamp:{n:'책상 스탠드',w:.15,d:.15,h:.45,k:'lamp',stack:1}, drawer:{n:'서랍장',w:.8,d:.45,h:.8,k:'cab'}, night:{n:'협탁',w:.45,d:.4,h:.5,k:'cab'}, hanger:{n:'행거',w:1.0,d:.45,h:1.6,k:'hanger'}, shelf:{n:'책장',w:.8,d:.3,h:1.8,k:'shelf'}, rack95:{n:'선반',w:.95,d:.3,h:.8,k:'shelf'}, shoeRack:{n:'신발장 선반',w:.8,d:.4,h:.9,k:'shelf'},
 };
 const FM={black:new THREE.MeshStandardMaterial({color:'#1d1f22',roughness:.4}),sofa:new THREE.MeshStandardMaterial({color:'#9aa3a6',roughness:1}),
   duvet:new THREE.MeshStandardMaterial({color:'#c9b9a3',roughness:1}),white:new THREE.MeshStandardMaterial({color:'#f1efe9',roughness:.6})};
@@ -55441,7 +55442,7 @@ function model(t){const c=CAT[t],g=new THREE.Group(),w=c.w/2,d=c.d/2;
   else if(c.k==='hanger'){[-w+.02,w-.05].forEach(x=>{lb(g,x,-.015,x+.03,.015,0,c.h,M.steel);lb(g,x-.01,-d,x+.04,d,0,.03,M.steel)});lb(g,-w,-.015,w,.015,c.h-.03,c.h,M.steel);lb(g,-w+.05,-d+.05,w-.05,d-.05,.2,.22,M.steel)}
   else if(c.k==='cab'){lb(g,-w,-d,w,d,.05,c.h,FM.white);lb(g,-w+.02,-d+.02,w-.02,d-.02,0,.05,M.dark);const n=Math.max(2,Math.round(c.w/.4));
     for(let i=1;i<n;i++)lb(g,-w+c.w*i/n-.003,d,-w+c.w*i/n+.003,d+.003,.07,c.h-.02,M.dark)}
-  else if(c.k==='shelf'){lb(g,-w,-d,-w+.02,d,0,c.h,M.oak);lb(g,w-.02,-d,w,d,0,c.h,M.oak);lb(g,-w,-d,w,-d+.01,0,c.h,M.oak);for(let i=0;i<=5;i++)lb(g,-w,-d,w,d,i*(c.h-.02)/5,i*(c.h-.02)/5+.02,M.oak)}
+  else if(c.k==='shelf'){lb(g,-w,-d,-w+.02,d,0,c.h,M.oak);lb(g,w-.02,-d,w,d,0,c.h,M.oak);lb(g,-w,-d,w,-d+.01,0,c.h,M.oak);const n=Math.max(2,Math.round(c.h/.36));for(let i=0;i<=n;i++)lb(g,-w,-d,w,d,i*(c.h-.02)/n,i*(c.h-.02)/n+.02,M.oak)}
   else if(c.k==='tv'){lb(g,-w,-.03,w,.03,.08,c.h,FM.black);lb(g,-w+.01,.031,w-.01,.033,.09,c.h-.01,new THREE.MeshStandardMaterial({color:'#2b3036',roughness:.2}));lb(g,-.25,-d,.25,d,0,.02,FM.black);lb(g,-.03,-.06,.03,-.03,.02,.3,FM.black)}
   else if(c.k==='litter'){lb(g,-w,-d,w,d,0,.18,FM.white);lb(g,-w,-d,w,d,.18,.4,new THREE.MeshStandardMaterial({color:'#d8d2c6',roughness:.8}));lc(g,.11,.06,.3,0,d-.005,FM.black).rotation.x=Math.PI/2}
   else if(c.k==='cattower'){lc(g,.045,0,H,0,0,M.oak);lc(g,.24,.55,.58,0,0,M.oak,24);lc(g,.17,H-.03,H,0,0,M.oak,20);   // 천장 지지 기둥 + 원판
@@ -55450,6 +55451,12 @@ function model(t){const c=CAT[t],g=new THREE.Group(),w=c.w/2,d=c.d/2;
       else lc(g,.16,y,y+.03,x+.06,0,M.oak,20)})}
   else if(c.k==='standtv'){lc(g,.24,.02,.07,0,0,FM.white,24);[[-.18,-.12],[.18,-.12],[-.18,.12],[.18,.12]].forEach(([x,z])=>lc(g,.025,0,.03,x,z,FM.black,10));
     lc(g,.022,.07,1.1,0,-.02,FM.white);lb(g,-.36,-.045,.36,-.015,.95,1.37,FM.black);lb(g,-.35,-.0149,.35,-.014,.96,1.36,new THREE.MeshStandardMaterial({color:'#2b3036',roughness:.2}))}
+  else if(c.k==='round'){lc(g,w,c.h-.03,c.h,0,0,FM.white,32);lc(g,.03,.02,c.h-.03,0,0,FM.white);lc(g,.22,0,.02,0,0,FM.white,24)}
+  else if(c.k==='bench'){lb(g,-w,-d,w,d,c.h-.05,c.h,M.oak);[-w+.06,w-.1].forEach(x=>lb(g,x,-d+.02,x+.04,d-.02,0,c.h-.05,M.oak))}
+  else if(c.k==='monitor'){lb(g,-.12,-.1,.12,.06,0,.015,FM.black);lb(g,-.025,-.07,.025,-.045,.015,.2,FM.black);lb(g,-w,-.045,w,-.02,.1,c.h,FM.black);
+    lb(g,-w+.01,-.0199,w-.01,-.019,.11,c.h-.01,new THREE.MeshStandardMaterial({color:'#2b3036',roughness:.2}))}
+  else if(c.k==='lamp'){lc(g,.07,0,.02,0,0,FM.white,20);lc(g,.008,.02,.38,0,-.03,FM.white,8);const sh=new THREE.Mesh(new THREE.ConeGeometry(.065,.1,20,1,true),new THREE.MeshStandardMaterial({color:'#f1efe9',roughness:.6,side:THREE.DoubleSide}));
+    sh.position.set(0,.4,.02);g.add(sh)}
   else if(c.k==='micro'){lb(g,-w,-d,w,d,0,c.h,FM.white);lb(g,-w+.03,d,w-.14,d+.004,.04,c.h-.04,FM.black)}
   // 2D(가구 모드)에서만 보이는 앞쪽 화살표. 의자는 앉는 사람이 보는 쪽
   {const sz=Math.min(.45,Math.min(c.w,c.d)*.55),sh=new THREE.Shape();sh.moveTo(0,-sz*.6);sh.lineTo(sz*.55,sz*.25);sh.lineTo(sz*.18,sz*.25);sh.lineTo(sz*.18,sz*.6);
@@ -55508,8 +55515,8 @@ cv.addEventListener('wheel',e=>{if(mode!=='furn')return;e.preventDefault();ocam.
 // 목록에서 끌어 넣기 (누르기만 하면 화면 가운데에 놓음)
 const tray=document.getElementById('tray');
 // 가구 목록: 종류 순서대로, 위아래로 넘김. 손가락은 옆으로 끌면 꺼내짐(위아래는 목록 넘기기), 누르면 가운데에 놓임
-const ORDER=['bedS','bedSS','bedQ','bedK','sofa2','sofa3','chairO','chairD','stool','barStool','desk100','desk120','desk160','table80','table120','table140','lowTable',
-  'tv55','tv65','standbyme','micro','tvStand','drawer','night','shelf','hanger','litter','catTower'];
+const ORDER=['bedS','bedSS','bedQ','bedK','sofa2','sofa3','chairO','chairD','stool','barStool','bench','desk100','desk120','desk160','table80','table120','table140','lowTable','round70',
+  'tv55','tv65','standbyme','monitor','lamp','micro','oven','tvStand','drawer','night','shelf','rack95','shoeRack','hanger','litter','catTower'];
 Object.keys(CAT).forEach(k=>{if(!ORDER.includes(k))ORDER.push(k)});
 ORDER.map(t=>[t,CAT[t]]).forEach(([t,c])=>{const b=document.createElement('button');b.dataset.t=t;b.innerHTML=`${c.n}<small>${Math.round(c.w*100)}×${Math.round(c.d*100)}</small>`;
   let cd=null;
