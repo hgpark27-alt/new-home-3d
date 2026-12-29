@@ -61,13 +61,16 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 #compass .dial span{position:absolute;left:0;right:0;top:-1px;text-align:center;font-size:9px;font-weight:700;color:#c0392b;display:none}
 #compass b{font-size:13px;font-variant-numeric:tabular-nums;min-width:62px}
 @media (pointer:coarse){#joy.walk{display:block}}
-.tray{display:none;gap:6px;overflow-x:auto;flex-wrap:nowrap!important;padding-bottom:2px;scrollbar-width:none}
+.tray{display:none;gap:6px}
+.fcat{display:none}
+.tray button[hidden]{display:none}
+.fcat button{padding:0 10px}
 .tray::-webkit-scrollbar{display:none}
-.tray button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;touch-action:pan-x;padding:0 12px}
+.tray button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;touch-action:none;padding:0 12px}
 .tray button small{font-size:11px;font-weight:500;color:var(--sub)}
 .fsel{display:none}
 #selN{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.furn #lens,body.furn #bSit,body.furn #bMan{display:none} body.furn .tray{display:flex} body.furn .fsel{display:flex} body.furn .rooms{display:none}
+body.furn #lens,body.furn #bSit,body.furn #bMan{display:none} body.furn .tray{display:flex} body.furn .fcat{display:flex} body.furn .fsel{display:flex} body.furn .rooms{display:none}
 @media (prefers-reduced-motion:reduce){#sheet{transition:opacity .2s}button{transition:none}}
 </style>
 </head>
@@ -90,6 +93,7 @@ body.furn #lens,body.furn #bSit,body.furn #bMan{display:none} body.furn .tray{di
   </div>
   <div class="row sun"><div class="seg" id="season"><button data-d="355">겨울</button><button data-d="79" class="on">봄·가을</button><button data-d="172">여름</button></div>
     <input type="range" id="hour" min="6" max="19" step="0.25" value="13"><b id="hourV">13:00</b></div>
+  <div class="row"><div class="seg fcat" id="fcat"></div></div>
   <div class="row tray" id="tray"></div>
   <div class="row fsel"><span id="selN">가구를 끌어다 놓으세요</span><span class="sp"></span><button id="fRot">돌리기</button><button id="fDel">빼기</button><button id="fReset">처음대로</button></div>
   <div class="row rooms" id="rooms"></div>
@@ -55408,6 +55412,7 @@ const CAT={
   chairO:{n:'사무 의자',w:.6,d:.6,h:.5,k:'ochair'}, chairD:{n:'식탁 의자',w:.45,d:.5,h:.46,k:'dchair'}, stool:{n:'스툴',w:.35,d:.35,h:.46,k:'stool'},
   tvStand:{n:'TV 거실장',w:1.6,d:.4,h:.45,k:'cab'}, tv55:{n:'TV 55인치',w:1.23,d:.25,h:.78,k:'tv',stack:1}, tv65:{n:'TV 65인치',w:1.45,d:.3,h:.9,k:'tv',stack:1},
   litter:{n:'고양이 화장실',w:.7,d:.4,h:.42,k:'litter'}, catTower:{n:'캣타워',w:.5,d:.5,h:.6,k:'cattower'},
+  standbyme:{n:'삼탠바이미 M5',w:.72,d:.5,h:.08,k:'standtv'},   // 32인치 모니터 + 바퀴 스탠드, 화면 높이 약 0.95~1.37m
   micro:{n:'전자레인지',w:.48,d:.36,h:.28,k:'micro',stack:1}, drawer:{n:'서랍장',w:.8,d:.45,h:.8,k:'cab'}, shelf:{n:'책장',w:.8,d:.3,h:1.8,k:'shelf'},
 };
 const FM={black:new THREE.MeshStandardMaterial({color:'#1d1f22',roughness:.4}),sofa:new THREE.MeshStandardMaterial({color:'#9aa3a6',roughness:1}),
@@ -55433,6 +55438,8 @@ function model(t){const c=CAT[t],g=new THREE.Group(),w=c.w/2,d=c.d/2;
     [[.95,-1],[1.3,1],[1.75,-1]].forEach(([y,sd],i)=>{const x=sd*.22;lb(g,sd>0?.03:-.25,-.03,sd>0?.25:-.03,.03,y-.04,y,M.oak);
       if(i===1){const bw=new THREE.Mesh(new THREE.SphereGeometry(.17,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),M.oak);bw.material.side=THREE.DoubleSide;bw.position.set(x+.1,y+.12,0);g.add(bw)}
       else lc(g,.16,y,y+.03,x+.06,0,M.oak,20)})}
+  else if(c.k==='standtv'){lc(g,.24,.02,.07,0,0,FM.white,24);[[-.18,-.12],[.18,-.12],[-.18,.12],[.18,.12]].forEach(([x,z])=>lc(g,.025,0,.03,x,z,FM.black,10));
+    lc(g,.022,.07,1.1,0,-.02,FM.white);lb(g,-.36,-.045,.36,-.015,.95,1.37,FM.black);lb(g,-.35,-.0149,.35,-.014,.96,1.36,new THREE.MeshStandardMaterial({color:'#2b3036',roughness:.2}))}
   else if(c.k==='micro'){lb(g,-w,-d,w,d,0,c.h,FM.white);lb(g,-w+.03,d,w-.14,d+.004,.04,c.h-.04,FM.black)}
   // 2D(가구 모드)에서만 보이는 앞쪽 화살표. 의자는 앉는 사람이 보는 쪽
   {const sz=Math.min(.45,Math.min(c.w,c.d)*.55),sh=new THREE.Shape();sh.moveTo(0,-sz*.6);sh.lineTo(sz*.55,sz*.25);sh.lineTo(sz*.18,sz*.25);sh.lineTo(sz*.18,sz*.6);
@@ -55491,11 +55498,17 @@ cv.addEventListener('pointermove',e=>{if(!pan||pinch||e.pointerId!==pan.id)retur
 cv.addEventListener('wheel',e=>{if(mode!=='furn')return;e.preventDefault();ocam.zoom=Math.min(4,Math.max(.8,ocam.zoom*(1-e.deltaY*.0015)));resize()},{passive:false});
 // 목록에서 끌어 넣기 (누르기만 하면 화면 가운데에 놓음)
 const tray=document.getElementById('tray');
-Object.entries(CAT).forEach(([t,c])=>{const b=document.createElement('button');b.innerHTML=`${c.n}<small>${Math.round(c.w*100)}×${Math.round(c.d*100)}</small>`;
+// 종류별 탭: 한 탭의 가구가 한 줄에 다 보이게
+const GROUPS=[['침대',['bedS','bedSS','bedQ','bedK']],['소파·의자',['sofa2','sofa3','chairO','chairD','stool']],['책상',['desk100','desk120','desk160','table80']],
+  ['가전',['tv55','tv65','standbyme','micro']],['수납',['tvStand','drawer','shelf']],['고양이',['litter','catTower']]];
+const fcat=document.getElementById('fcat');
+GROUPS.forEach(([n,ks],i)=>{const b=document.createElement('button');b.textContent=n;if(!i)b.classList.add('on');
+  b.onclick=()=>{fcat.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));tray.querySelectorAll('button').forEach(x=>x.hidden=!ks.includes(x.dataset.t))};fcat.appendChild(b)});
+Object.entries(CAT).forEach(([t,c])=>{const b=document.createElement('button');b.dataset.t=t;b.hidden=!GROUPS[0][1].includes(t);b.innerHTML=`${c.n}<small>${Math.round(c.w*100)}×${Math.round(c.d*100)}</small>`;
   let cd=null;
   b.addEventListener('pointerdown',e=>{cd={id:e.pointerId,sx:e.clientX,sy:e.clientY,it:null}});
   b.addEventListener('pointermove',e=>{if(!cd||e.pointerId!==cd.id)return;
-    if(!cd.it&&Math.abs(e.clientY-cd.sy)>12&&Math.abs(e.clientY-cd.sy)>Math.abs(e.clientX-cd.sx)){try{b.setPointerCapture(e.pointerId)}catch(_){}cd.it=addItem(t,0,0,0);cd.it.g.visible=false}
+    if(!cd.it&&Math.hypot(e.clientX-cd.sx,e.clientY-cd.sy)>10){try{b.setPointerCapture(e.pointerId)}catch(_){}cd.it=addItem(t,0,0,0);cd.it.g.visible=false}
     if(cd.it){const p=overCanvas(e)&&floorPt(e);cd.it.g.visible=!!p;if(p){cd.it.x=snap(p.x);cd.it.z=snap(p.z);clampIt(cd.it);place(cd.it);select(cd.it)}}});
   b.addEventListener('pointerup',e=>{if(!cd)return;const c0=cd;cd=null;
     if(c0.it){if(!overCanvas(e))removeItem(c0.it);else{select(c0.it);save();updateSun()}return}
