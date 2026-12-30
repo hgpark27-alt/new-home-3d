@@ -55036,7 +55036,8 @@ const AREA = 49.63, H = 2.4, EYE = 1.6, EYE_SIT = 1.1;   // 소파(좌석 0.42m)
 const OUT = [[178,912],[935,912],[935,1270],[870,1270],[870,1420],[720,1420],[720,1588],[178,1588]]; // 벽 중심선 (도면 픽셀 실측)
 const SOLID = [[545,1240,610,1440],[490,912,545,1040],[178,1240,315,1315]]; // 복도 설비 칸, 방1 기둥(공식 49C 도면 검정) // 도면 검정 덩어리(설비·기둥), 면적 제외
 const polyA = p => Math.abs(p.reduce((s,[x,y],i)=>{const [u,v]=p[(i+1)%p.length];return s+x*v-u*y},0))/2;
-const pxA = polyA(OUT) - SOLID.reduce((s,[a,b,c,d])=>s+(c-a)*(d-b),0);
+const PILLAR = SOLID[1];                          // 방1 기둥은 전용면적에 포함 (설비 칸 2곳만 뺌)
+const pxA = polyA(OUT) - SOLID.filter(o=>o!==PILLAR).reduce((s,[a,b,c,d])=>s+(c-a)*(d-b),0);
 const S = Math.sqrt(AREA/pxA);                 // m / px
 const X = px => (px-178)*S, Z = py => (py-912)*S, L = px => px*S;
 
@@ -55128,7 +55129,7 @@ function makeDoor(px,pz,w,cr,or,o,col){const piv=new THREE.Group();piv.position.
   const d={piv,cr,or,open:!o.closed,col};m.userData.door=k.userData.door=d;piv.rotation.y=d.open?or:cr;DOORS.push(d)}
 
 /* 외벽 */
-const TE=.2, TI=.12;
+const TE=.3, TI=.12;   // 바깥벽 30cm(단열 포함), 안쪽 벽 12cm
 wall(178,912,935,912,TE,[win(215,470,.85,2.2,2),win(600,870,.1,2.25,3,.8)]);
 wall(178,912,178,1588,TE,[win(990,1220,.85,2.2,2),win(1340,1560,.85,2.2,2)]);
 wall(178,1588,720,1588,TE);
@@ -55265,10 +55266,11 @@ ZONES.forEach(o=>{const parts=o.r.map(([a,b,c,d])=>[L(c-a),L(d-b)]);const ar=par
   const main=parts.reduce((p,q)=>p[0]*p[1]>=q[0]*q[1]?p:q);
   label(o.n,`${main[0].toFixed(1)} × ${main[1].toFixed(1)}m`,X(o.lab[0]),Z(o.lab[1]));
   tR.insertAdjacentHTML('beforeend',`<tr><td>${o.n}</td><td class="n">${parts.map(([w,h])=>`${f2(w)}×${f2(h)}`).join(' + ')}</td><td class="n">${ar.toFixed(2)}㎡</td></tr>`)});
-const bw=L(935-178), bd=L(1588-912), CUTS=[[870,1270,935,1588],[720,1420,870,1588]], sol=SOLID.reduce((s,[a,b,c,d])=>s+L(c-a)*L(d-b),0);
+const bw=L(935-178), bd=L(1588-912), CUTS=[[870,1270,935,1588],[720,1420,870,1588]], sol=SOLID.filter(o=>o!==PILLAR).reduce((s,[a,b,c,d])=>s+L(c-a)*L(d-b),0), pilA=L(PILLAR[2]-PILLAR[0])*L(PILLAR[3]-PILLAR[1]);
 const cutA=CUTS.reduce((s,[a,b,c,d])=>s+L(c-a)*L(d-b),0), tot=bw*bd-cutA-sol;
-tR.insertAdjacentHTML('beforeend',`<tr><th>구역 합계</th><th></th><th class="n">${sum.toFixed(2)}㎡</th></tr>
-<tr><td>외곽으로 검산</td><td class="n">${f2(bw)}×${f2(bd)} − ${CUTS.map(([a,b,c,d])=>`${f2(L(c-a))}×${f2(L(d-b))}`).join(' − ')} − 기둥·설비 ${sol.toFixed(2)}㎡</td><td class="n">${tot.toFixed(2)}㎡</td></tr>`);
+tR.insertAdjacentHTML('beforeend',`<tr><td>방1 기둥(전용 포함)</td><td class="n">${f2(L(PILLAR[2]-PILLAR[0]))}×${f2(L(PILLAR[3]-PILLAR[1]))}</td><td class="n">${pilA.toFixed(2)}㎡</td></tr>
+<tr><th>구역 합계</th><th></th><th class="n">${(sum+pilA).toFixed(2)}㎡</th></tr>
+<tr><td>외곽으로 검산</td><td class="n">${f2(bw)}×${f2(bd)} − ${CUTS.map(([a,b,c,d])=>`${f2(L(c-a))}×${f2(L(d-b))}`).join(' − ')} − 설비 칸 ${sol.toFixed(2)}㎡</td><td class="n">${tot.toFixed(2)}㎡</td></tr>`);
 // 역산: 축척을 면적이 아니라 문 폭(표준 0.9m)에서 따로 구해 넓이를 다시 계산
 const pxTot=pxA, byDoor=(px,m)=>pxTot*(m/px)**2;
 tR.insertAdjacentHTML('beforeend',`<tr><td>역산 ① 방1 문 0.9m</td><td class="n">문 86px → 1px=${(0.9/86*100).toFixed(2)}cm</td><td class="n">${byDoor(86,.9).toFixed(1)}㎡</td></tr>
