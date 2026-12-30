@@ -64,11 +64,13 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (pointer:coarse){#joy.walk{display:block}}
 .tray{display:none;gap:4px;flex-wrap:wrap;align-content:flex-start;max-height:83px;overflow-y:auto;overscroll-behavior:contain}
 .tray::-webkit-scrollbar{display:none}
+.cats{display:none}.tray button[hidden]{display:none}
+.bar .cats button{pointer-events:auto}
 .tray button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;touch-action:pan-y;padding:0 8px}
 .tray button small{font-size:8px;font-weight:500;color:var(--sub)}
 .fsel{display:none}
 #selN{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.furn #lens,body.furn #bSit,body.furn #bMan{display:none} body.furn .tray{display:flex} body.furn .fsel{display:flex} body.furn .rooms{display:none}
+body.furn #lens,body.furn #bSit,body.furn #bMan{display:none} body.furn .cats{display:flex} body.furn .tray.open{display:flex} body.furn .fsel{display:flex} body.furn .rooms{display:none}
 body.min .bar .row:not(:first-child){display:none!important}
 .bar{padding-right:48px}
 #gear{position:fixed;right:8px;bottom:max(7px,env(safe-area-inset-bottom));z-index:7;width:34px;height:34px;padding:0;border-radius:50%;
@@ -99,6 +101,7 @@ body.noui header,body.noui .bar,body.noui #compass,body.noui #joy,body.noui #she
   </div>
   <div class="row sun"><div class="seg" id="season"><button data-d="355">겨울</button><button data-d="79" class="on">봄·가을</button><button data-d="172">여름</button></div>
     <input type="range" id="hour" min="6" max="19" step="0.25" value="13"><b id="hourV">13:00</b></div>
+  <div class="row cats" id="cats"></div>
   <div class="row tray" id="tray"></div>
   <div class="row fsel"><span id="selN">가구를 끌어다 놓으세요</span><span class="sp"></span><button id="fRot">돌리기</button><button id="fDel">빼기</button><button id="fReset">처음대로</button><span class="seg" id="slots"><button data-s="1" class="on">1안</button><button data-s="2">2안</button><button data-s="3">3안</button></span><button id="fKey">저장</button></div>
   <div class="row rooms" id="rooms"></div>
@@ -55564,10 +55567,14 @@ cv.addEventListener('wheel',e=>{if(mode!=='furn')return;e.preventDefault();ocam.
 // 목록에서 끌어 넣기 (누르기만 하면 화면 가운데에 놓음)
 const tray=document.getElementById('tray');
 // 가구 목록: 종류 순서대로, 위아래로 넘김. 손가락은 옆으로 끌면 꺼내짐(위아래는 목록 넘기기), 누르면 가운데에 놓임
+const GROUPS=[['침대',['bedS','bedSS','bedQ','bedK']],['소파·의자',['sofa2','sofa3','chairO','chairD','stool','barStool','bench']],
+  ['책상·식탁',['desk100','desk120','desk160','table80','table120','table140','lowTable','round70']],['가전·조명',['tv55','tv65','standbyme','monitor','lamp','floorLamp','micro','oven']],
+  ['수납·선반',['tvStand','drawer','night','shelf','rack95','shoe50','shoe70','hanger']],['고양이',['litter','catTower']]];
+const grpOf=t=>{const g=GROUPS.findIndex(([,l])=>l.includes(t));return g<0?GROUPS.length-1:g};
 const ORDER=['bedS','bedSS','bedQ','bedK','sofa2','sofa3','chairO','chairD','stool','barStool','bench','desk100','desk120','desk160','table80','table120','table140','lowTable','round70',
   'tv55','tv65','standbyme','monitor','lamp','floorLamp','micro','oven','tvStand','drawer','night','shelf','rack95','shoe50','shoe70','hanger','litter','catTower'];
 Object.keys(CAT).forEach(k=>{if(!ORDER.includes(k))ORDER.push(k)});
-ORDER.map(t=>[t,CAT[t]]).forEach(([t,c])=>{const b=document.createElement('button');b.dataset.t=t;b.innerHTML=`${c.n}<small>${Math.round(c.w*100)}×${Math.round(c.d*100)}</small>`;
+ORDER.map(t=>[t,CAT[t]]).forEach(([t,c])=>{const b=document.createElement('button');b.dataset.t=t;b.dataset.g=grpOf(t);b.hidden=true;b.innerHTML=`${c.n}<small>${Math.round(c.w*100)}×${Math.round(c.d*100)}</small>`;
   let cd=null;
   b.addEventListener('pointerdown',e=>{cd={id:e.pointerId,sx:e.clientX,sy:e.clientY,it:null}});
   b.addEventListener('pointermove',e=>{if(!cd||e.pointerId!==cd.id)return;
@@ -55579,6 +55586,11 @@ ORDER.map(t=>[t,CAT[t]]).forEach(([t,c])=>{const b=document.createElement('butto
   b.addEventListener('pointercancel',()=>{if(cd&&cd.it)removeItem(cd.it);cd=null});
   b.addEventListener('contextmenu',e=>e.preventDefault());
   tray.appendChild(b)});
+// 종류 버튼: 누르면 그 종류만 펼치고, 다시 누르면 접음
+const catsEl=document.getElementById('cats');let openG=-1;
+GROUPS.forEach(([n],g)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{openG=openG===g?-1:g;
+  catsEl.querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',i===openG));
+  tray.querySelectorAll('button').forEach(x=>x.hidden=+x.dataset.g!==openG);tray.classList.toggle('open',openG>=0);tray.scrollTop=0;resize()};catsEl.appendChild(b)});
 document.getElementById('fRot').onclick=()=>{if(!sel)return;sel.r=(sel.r+1)%4;clampIt(sel);place(sel);save();updateSun()};
 document.getElementById('fDel').onclick=()=>{if(!sel)return;removeItem(sel);save();updateSun()};
 document.getElementById('fReset').onclick=()=>{load(defaults());select(null);save();updateSun()};
