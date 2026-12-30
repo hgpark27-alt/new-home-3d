@@ -100,7 +100,7 @@ body.noui header,body.noui .bar,body.noui #compass,body.noui #joy,body.noui #she
   <div class="row sun"><div class="seg" id="season"><button data-d="355">겨울</button><button data-d="79" class="on">봄·가을</button><button data-d="172">여름</button></div>
     <input type="range" id="hour" min="6" max="19" step="0.25" value="13"><b id="hourV">13:00</b></div>
   <div class="row tray" id="tray"></div>
-  <div class="row fsel"><span id="selN">가구를 끌어다 놓으세요</span><span class="sp"></span><button id="fRot">돌리기</button><button id="fDel">빼기</button><button id="fReset">처음대로</button><button id="fKey">저장</button></div>
+  <div class="row fsel"><span id="selN">가구를 끌어다 놓으세요</span><span class="sp"></span><button id="fRot">돌리기</button><button id="fDel">빼기</button><button id="fReset">처음대로</button><span class="seg" id="slots"><button data-s="1" class="on">1안</button><button data-s="2">2안</button><button data-s="3">3안</button></span><button id="fKey">저장</button></div>
   <div class="row rooms" id="rooms"></div>
   <div class="foot">© Rodrigo IT Solutions. All rights reserved.</div>
 </div>
@@ -55507,15 +55507,27 @@ function removeItem(it){fGroup.remove(it.g);it.g.traverse(o=>{const i=ARROWS.ind
 function select(it){sel=it;showSel();const n=document.getElementById('selN');if(n)n.textContent=it?`${CAT[it.t].n} ${Math.round(CAT[it.t].w*100)}×${Math.round(CAT[it.t].d*100)}`:'가구를 끌어다 놓으세요';
   ['fRot','fDel'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=!it;if(b)b.style.opacity=it?1:.4})}
 // 가구 배치는 Firebase(actionitem-hg27 실시간 DB)의 방 하나(/u/newhome3d_93937a94664d)에 저장: 폰·PC·한 파일 버전 모두 같은 배치, 열쇠 없음
-const FB='https://actionitem-hg27-default-rtdb.asia-southeast1.firebasedatabase.app/u/newhome3d_93937a94664d/layout.json';
+// 배치는 1안·2안·3안 세 칸에 따로 저장 (1안 = 예전 layout.json). 마지막으로 고른 칸(cur)도 저장해 다음에 열 때 그 칸으로
+const FBB='https://actionitem-hg27-default-rtdb.asia-southeast1.firebasedatabase.app/u/newhome3d_93937a94664d/';
+const slotUrl=n=>FBB+(n===1?'layout':'layout'+n)+'.json';
+let slot=1, dirty=false;
 const say=t=>{const b=document.getElementById('fKey');if(b)b.textContent=t};
-async function ghLoad(){try{const r=await fetch(FB+'?t='+Date.now(),{cache:'no-store'});const L=r.ok?await r.json():null;
-  if(L&&Array.isArray(L.items)&&!fd){load(L.items);select(null);updateSun()}say('저장')}catch(e){say('불러오기 실패')}}
-function save(){say('저장하기')}   // 옮겨도 바로 올리지 않음: 저장 버튼을 눌러야 올라감
+const markSlot=()=>document.querySelectorAll('#slots button').forEach(b=>b.classList.toggle('on',+b.dataset.s===slot));
+async function slotLoad(n){slot=n;markSlot();say('불러오는 중');
+  try{const r=await fetch(slotUrl(n)+'?t='+Date.now(),{cache:'no-store'});const L=r.ok?await r.json():null;
+    if(L&&Array.isArray(L.items)){if(!fd){load(L.items);select(null);updateSun()}dirty=false;say('저장')}
+    else{dirty=true;say('저장하기')}   // 빈 칸: 지금 배치를 그대로 두고 손봐서 이 칸에 저장
+  }catch(e){say('불러오기 실패')}}
+async function ghLoad(){let n=1;try{const r=await fetch(FBB+'cur.json?t='+Date.now(),{cache:'no-store'});const v=r.ok?await r.json():null;if([1,2,3].includes(v))n=v}catch(e){}
+  slotLoad(n)}
+function save(){dirty=true;say('저장하기')}   // 옮겨도 바로 올리지 않음: 저장 버튼을 눌러야 올라감
 async function fbPut(){const body=JSON.stringify({items:items.map(it=>({t:it.t,x:+it.x.toFixed(3),z:+it.z.toFixed(3),r:it.r}))});
-  try{const r=await fetch(FB,{method:'PUT',headers:{'Content-Type':'application/json'},body});if(!r.ok){say('저장 실패');return}
-    const d=new Date();say('저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch(e){say('저장 실패')}}
+  try{const r=await fetch(slotUrl(slot),{method:'PUT',headers:{'Content-Type':'application/json'},body});if(!r.ok){say('저장 실패');return}
+    fetch(FBB+'cur.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:String(slot)}).catch(()=>{});
+    dirty=false;const d=new Date();say('저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch(e){say('저장 실패')}}
 document.getElementById('fKey').onclick=()=>{say('저장 중');fbPut()};
+document.querySelectorAll('#slots button').forEach(b=>b.onclick=()=>{const n=+b.dataset.s;if(n===slot)return;
+  if(dirty&&!confirm('저장 안 한 배치는 사라집니다. '+n+'안으로 바꿀까요?'))return;slotLoad(n)});
 function defaults(){const dx=(X(378)+X(486))/2, dz=fz(912,TE,1)+.3;
   return [{t:'desk120',x:dx,z:dz,r:0},{t:'chairO',x:dx,z:dz+.7,r:0},{t:'bedK',x:fx(178,TE,1)+1.02,z:Z(1452),r:1}]}
 function load(list){[...items].forEach(removeItem);list.forEach(o=>CAT[o.t]&&addItem(o.t,o.x,o.z,o.r||0))}
