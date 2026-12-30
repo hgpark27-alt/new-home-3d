@@ -55432,7 +55432,7 @@ const CAT={
   desk100:{n:'책상',w:1.0,d:.5,h:.73,k:'desk'}, desk120:{n:'책상',w:1.2,d:.6,h:.73,k:'desk'}, desk160:{n:'컴퓨터 책상',w:1.6,d:.7,h:.73,k:'desk'}, table80:{n:'식탁',w:.8,d:.8,h:.72,k:'desk'}, table120:{n:'식탁',w:1.2,d:.75,h:.72,k:'desk'}, table140:{n:'식탁',w:1.4,d:.8,h:.72,k:'desk'}, lowTable:{n:'좌식 테이블',w:.8,d:.6,h:.35,k:'desk'}, round70:{n:'원형 탁자',w:.7,d:.7,h:.72,k:'round'},
   chairO:{n:'사무 의자',w:.6,d:.6,h:.5,k:'ochair'}, chairD:{n:'식탁 의자',w:.45,d:.5,h:.46,k:'dchair'}, stool:{n:'스툴',w:.35,d:.35,h:.45,k:'stool'}, barStool:{n:'바 스툴',w:.4,d:.4,h:.75,k:'stool'}, bench:{n:'나무 벤치',w:1.2,d:.35,h:.45,k:'bench'},
   tvStand:{n:'TV 거실장',w:1.6,d:.4,h:.45,k:'cab'}, tv55:{n:'TV 55인치',w:1.23,d:.25,h:.78,k:'tv',stack:1}, tv65:{n:'TV 65인치',w:1.45,d:.3,h:.9,k:'tv',stack:1},
-  litter:{n:'고양이 화장실',w:.77,d:.5,h:.4,k:'litter'}, catTower:{n:'캣타워',w:.5,d:.5,h:.6,k:'cattower'},
+  litter:{n:'고양이 화장실',w:.77,d:.5,h:.4,k:'litter'}, catBowl:{n:'고양이 밥그릇',w:.35,d:.2,h:.07,k:'catbowl',flat:1}, catTower:{n:'캣타워',w:.5,d:.5,h:.6,k:'cattower'},
   standbyme:{n:'삼탠바이미 M5',w:.72,d:.5,h:.08,k:'standtv'},   // 32인치 모니터 + 바퀴 스탠드, 화면 높이 약 0.95~1.37m
   plantL:{n:'큰 화분',w:.45,d:.45,h:1.3,k:'plant'}, plantS:{n:'작은 화분',w:.18,d:.18,h:.3,k:'plant',stack:1},
   frame:{n:'액자',w:.3,d:.08,h:.4,k:'frame',stack:1}, frameL:{n:'큰 액자',w:.7,d:.08,h:1.0,k:'frame'}, mirror:{n:'전신거울',w:.5,d:.08,h:1.6,k:'mirror'},
@@ -55521,6 +55521,7 @@ function model(t){const c=CAT[t],g=new THREE.Group(),w=c.w/2,d=c.d/2;
   else if(c.k==='cosme'){[['#e8d6c8',-.1,-.05,.025,.12,0],['#2d2f33',-.03,.06,.012,.1,0],['#c2392f',.06,-.04,.01,.07,0],['#f1efe9',.11,.05,.03,.06,0],['#d9a6b0',.02,-.07,.018,.09,1.5],['#b9bcbf',-.12,.07,.01,.08,1.4]].forEach(([col,x,z,r,h,lie])=>{
       const m=lc(g,r,0,h,0,0,new THREE.MeshStandardMaterial({color:col,roughness:.4}),12);if(lie){m.rotation.z=Math.PI/2;m.rotation.y=lie;m.position.set(x,r,z)}else m.position.set(x,h/2,z)});
     lb(g,-.04,.0,.04,.06,0,.015,new THREE.MeshStandardMaterial({color:'#3b3f46'}))}
+  else if(c.k==='catbowl'){lb(g,-w,-d,w,d,0,.02,new THREE.MeshStandardMaterial({color:'#d9cbb4',roughness:.8}));[-.08,.08].forEach((x,i)=>{lc(g,.065,.02,.07,x,0,FM.white,20);lc(g,.055,.06,.071,x,0,new THREE.MeshStandardMaterial({color:i?'#9fc3d6':'#a0703c'}),20)})}
   else if(c.k==='box'){const m=new THREE.MeshStandardMaterial({color:c.col,roughness:.5});lb(g,-w,-d,w,d,0,c.h,m);
     if(c.line)lb(g,-w+.01,d,w-.01,d+.004,c.h*c.line-.004,c.h*c.line+.004,M.dark)}
   else if(c.k==='cyl'){lc(g,w*.95,0,c.h,0,0,new THREE.MeshStandardMaterial({color:c.col,roughness:.5}),24)}
@@ -55634,7 +55635,7 @@ const tray=document.getElementById('tray');
 // 가구 목록: 종류 순서대로, 위아래로 넘김. 손가락은 옆으로 끌면 꺼내짐(위아래는 목록 넘기기), 누르면 가운데에 놓임
 const GROUPS=[['침대',['bedS','bedSS','bedQ','bedK']],['소파·의자',['sofa2','sofa3','armchair','beanbag','chairO','chairD','stool','barStool','bench']],
   ['책상·식탁',['desk100','desk120','desk160','table80','table120','table140','lowTable','round70','sideT']],['가전·조명',['tv55','tv65','standbyme','monitor','lamp','floorLamp','micro','oven','fridge','washer','airP','fan','robot','rice','kettle','coffee','humid','laptop','pc']],
-  ['수납·선반',['tvStand','drawer','night','shelf','rack95','shoe50','shoe70','hanger','wardrobe','tallDrawer','vanity','console','trolley','coatStand']],['고양이',['litter','catTower']],['소품',['plantL','plantS','frame','frameL','mirror','rug','trash','tMirror','dryer','curler']],['어글리',['laundry','cosmetics','socks','clothes','ramen','dishTub','darai','boxes','trashBag','bottles','dryRack']]];
+  ['수납·선반',['tvStand','drawer','night','shelf','rack95','shoe50','shoe70','hanger','wardrobe','tallDrawer','vanity','console','trolley','coatStand']],['고양이',['litter','catTower','catBowl']],['소품',['plantL','plantS','frame','frameL','mirror','rug','trash','tMirror','dryer','curler']],['어글리',['laundry','cosmetics','socks','clothes','ramen','dishTub','darai','boxes','trashBag','bottles','dryRack']]];
 const grpOf=t=>{const g=GROUPS.findIndex(([,l])=>l.includes(t));return g<0?GROUPS.length-1:g};
 const ORDER=['bedS','bedSS','bedQ','bedK','sofa2','sofa3','chairO','chairD','stool','barStool','bench','desk100','desk120','desk160','table80','table120','table140','lowTable','round70',
   'tv55','tv65','standbyme','monitor','lamp','floorLamp','micro','oven','tvStand','drawer','night','shelf','rack95','shoe50','shoe70','hanger','litter','catTower','plantL','plantS','frame','frameL','mirror','rug','trash','laundry'];
