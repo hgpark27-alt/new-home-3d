@@ -55446,6 +55446,8 @@ const CAT={
   socks:{n:'양말 어질러진 것',w:.45,d:.35,h:.03,k:'socks',flat:1}, clothes:{n:'옷 더미',w:.6,d:.5,h:.2,k:'heap',flat:1}, ramen:{n:'라면 냄비',w:.3,d:.2,h:.12,k:'ramen',stack:1},
   dishTub:{n:'설거지통',w:.45,d:.35,h:.18,k:'tub',stack:1}, darai:{n:'다라이',w:.7,d:.7,h:.25,k:'darai'}, boxes:{n:'택배 박스 더미',w:.6,d:.45,h:.6,k:'boxes'},
   trashBag:{n:'쓰레기 봉투',w:.4,d:.4,h:.5,k:'bag'}, bottles:{n:'페트병 무더기',w:.35,d:.25,h:.3,k:'bottles'}, dryRack:{n:'빨래 건조대',w:1.4,d:.55,h:1.0,k:'dry'},
+  dryer:{n:'드라이기',w:.24,d:.1,h:.22,k:'dryer',stack:1}, tMirror:{n:'탁상거울',w:.2,d:.12,h:.3,k:'tmirror',stack:1}, curler:{n:'고데기',w:.3,d:.06,h:.04,k:'curler',stack:1},
+  cosmetics:{n:'화장품 널브러짐',w:.32,d:.22,h:.14,k:'cosme',stack:1},
   micro:{n:'전자레인지',w:.48,d:.36,h:.28,k:'micro',stack:1}, oven:{n:'오븐',w:.35,d:.3,h:.3,k:'oven',stack:1},
   monitor:{n:'컴퓨터 모니터',w:.62,d:.2,h:.45,k:'monitor',stack:1}, lamp:{n:'책상 스탠드',w:.25,d:.25,h:.6,k:'lamp',stack:1}, floorLamp:{n:'장스탠드',w:.3,d:.3,h:1.8,k:'flamp'}, drawer:{n:'서랍장',w:.8,d:.45,h:.8,k:'cab'}, night:{n:'협탁',w:.45,d:.4,h:.5,k:'cab'}, hanger:{n:'행거',w:1.0,d:.45,h:1.6,k:'hanger'}, shelf:{n:'책장',w:.8,d:.3,h:1.8,k:'shelf'}, rack95:{n:'선반',w:.95,d:.3,h:.8,k:'wrack'}, shoe50:{n:'신발 선반',w:.5,d:.27,h:.42,k:'shoe'}, shoe70:{n:'신발 선반',w:.7,d:.27,h:.42,k:'shoe'},
 };
@@ -55508,6 +55510,15 @@ function model(t){const c=CAT[t],g=new THREE.Group(),w=c.w/2,d=c.d/2;
   else if(c.k==='trash'){lc(g,w*.9,0,c.h,0,0,FM.white,20);lc(g,w*.95,c.h-.02,c.h,0,0,new THREE.MeshStandardMaterial({color:'#9a9da0'}),20)}
   else if(c.k==='laundry'){const gm=new THREE.MeshStandardMaterial({color:'#c8cacc',roughness:.8});lb(g,-w,-d,w,d,0,.02,gm);
     [[-w,-d,w,-d+.015],[-w,d-.015,w,d],[-w,-d,-w+.015,d],[w-.015,-d,w,d]].forEach(([a,b,c2,e])=>lb(g,a,b,c2,e,0,c.h,gm))}
+  else if(c.k==='dryer'){const m=new THREE.MeshStandardMaterial({color:'#f1efe9',roughness:.4});const b=lc(g,.045,0,.16,0,0,m,16);b.rotation.z=Math.PI/2;b.position.set(.02,.17,0);lc(g,.018,0,.13,-.05,0,m,10);
+    const n=lc(g,.03,0,.02,0,0,M.dark,16);n.rotation.z=Math.PI/2;n.position.set(.11,.17,0)}
+  else if(c.k==='tmirror'){lc(g,.06,0,.015,0,0,FM.white,16);lc(g,.008,.015,.12,0,0,FM.white,8);const fr=lc(g,.1,0,.015,0,0,FM.white,24);fr.rotation.x=Math.PI/2;fr.position.set(0,.2,0);
+    const gl=lc(g,.088,0,.004,0,0,new THREE.MeshStandardMaterial({color:'#dfe7ea',roughness:.05,metalness:.6}),24);gl.rotation.x=Math.PI/2;gl.position.set(0,.2,.009)}
+  else if(c.k==='curler'){const m=new THREE.MeshStandardMaterial({color:'#2d2f33',roughness:.4});const a=lc(g,.012,0,.28,0,0,m,10);a.rotation.z=Math.PI/2;a.position.set(0,.014,-.012);a.rotation.y=.08;
+    const b=lc(g,.012,0,.22,0,0,new THREE.MeshStandardMaterial({color:'#c9a24a',metalness:.5}),10);b.rotation.z=Math.PI/2;b.position.set(.03,.014,.014)}
+  else if(c.k==='cosme'){[['#e8d6c8',-.1,-.05,.025,.12,0],['#2d2f33',-.03,.06,.012,.1,0],['#c2392f',.06,-.04,.01,.07,0],['#f1efe9',.11,.05,.03,.06,0],['#d9a6b0',.02,-.07,.018,.09,1.5],['#b9bcbf',-.12,.07,.01,.08,1.4]].forEach(([col,x,z,r,h,lie])=>{
+      const m=lc(g,r,0,h,0,0,new THREE.MeshStandardMaterial({color:col,roughness:.4}),12);if(lie){m.rotation.z=Math.PI/2;m.rotation.y=lie;m.position.set(x,r,z)}else m.position.set(x,h/2,z)});
+    lb(g,-.04,.0,.04,.06,0,.015,new THREE.MeshStandardMaterial({color:'#3b3f46'}))}
   else if(c.k==='box'){const m=new THREE.MeshStandardMaterial({color:c.col,roughness:.5});lb(g,-w,-d,w,d,0,c.h,m);
     if(c.line)lb(g,-w+.01,d,w-.01,d+.004,c.h*c.line-.004,c.h*c.line+.004,M.dark)}
   else if(c.k==='cyl'){lc(g,w*.95,0,c.h,0,0,new THREE.MeshStandardMaterial({color:c.col,roughness:.5}),24)}
@@ -55621,7 +55632,7 @@ const tray=document.getElementById('tray');
 // 가구 목록: 종류 순서대로, 위아래로 넘김. 손가락은 옆으로 끌면 꺼내짐(위아래는 목록 넘기기), 누르면 가운데에 놓임
 const GROUPS=[['침대',['bedS','bedSS','bedQ','bedK']],['소파·의자',['sofa2','sofa3','armchair','beanbag','chairO','chairD','stool','barStool','bench']],
   ['책상·식탁',['desk100','desk120','desk160','table80','table120','table140','lowTable','round70','sideT']],['가전·조명',['tv55','tv65','standbyme','monitor','lamp','floorLamp','micro','oven','fridge','washer','airP','fan','robot','rice','kettle','coffee','humid','laptop','pc']],
-  ['수납·선반',['tvStand','drawer','night','shelf','rack95','shoe50','shoe70','hanger','wardrobe','tallDrawer','vanity','console','trolley','coatStand']],['고양이',['litter','catTower']],['소품',['plantL','plantS','frame','frameL','mirror','rug','trash']],['어글리',['laundry','socks','clothes','ramen','dishTub','darai','boxes','trashBag','bottles','dryRack']]];
+  ['수납·선반',['tvStand','drawer','night','shelf','rack95','shoe50','shoe70','hanger','wardrobe','tallDrawer','vanity','console','trolley','coatStand']],['고양이',['litter','catTower']],['소품',['plantL','plantS','frame','frameL','mirror','rug','trash','tMirror','dryer','curler']],['어글리',['laundry','cosmetics','socks','clothes','ramen','dishTub','darai','boxes','trashBag','bottles','dryRack']]];
 const grpOf=t=>{const g=GROUPS.findIndex(([,l])=>l.includes(t));return g<0?GROUPS.length-1:g};
 const ORDER=['bedS','bedSS','bedQ','bedK','sofa2','sofa3','chairO','chairD','stool','barStool','bench','desk100','desk120','desk160','table80','table120','table140','lowTable','round70',
   'tv55','tv65','standbyme','monitor','lamp','floorLamp','micro','oven','tvStand','drawer','night','shelf','rack95','shoe50','shoe70','hanger','litter','catTower','plantL','plantS','frame','frameL','mirror','rug','trash','laundry'];
