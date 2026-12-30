@@ -10,35 +10,35 @@
 :root{--bg:#faf6f0;--ink:#2a221a;--sub:#7d7266;--line:rgba(60,40,20,.10);--tint:#efe4d5;--tint-ink:#5b4126;--on:#8a6a46}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
-  font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:14px}
+  font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:10px}
 #c{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
-header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 14px;
-  padding-top:max(10px,env(safe-area-inset-top));background:transparent;pointer-events:none;z-index:5}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:7px;padding:7px 10px;
+  padding-top:max(7px,env(safe-area-inset-top));background:transparent;pointer-events:none;z-index:5}
 .brand{display:inline-flex;align-items:center;gap:6px;line-height:1}
 .brand-mark{height:24px}.brand-text{display:flex;flex-direction:column;gap:2px}
 .brand-word{height:14px;align-self:flex-start}.brand-sub{font-size:10px;font-weight:600;letter-spacing:.06em;color:#6b6e73}
 .title{margin-left:auto;text-align:right;min-width:0}
-.title b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.title span{font-size:12px;color:var(--sub)}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));
+.title b{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title span{font-size:8px;color:var(--sub)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:7px 8px;padding-bottom:max(7px,env(safe-area-inset-bottom));
   background:transparent;pointer-events:none}
 .bar button,.bar input,.bar .seg,.tray{pointer-events:auto}
-.title,.bar b,#selN,.foot{text-shadow:0 0 4px #fff,0 0 8px #fff}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.row+.row{margin-top:8px}
-button{font:inherit;border:0;cursor:pointer;min-height:44px;padding:0 14px;border-radius:14px;background:var(--tint);color:var(--tint-ink);
+.title,.bar b,#selN,.foot{text-shadow:0 0 3px #fff,0 0 6px #fff}
+.row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:6px}
+button{font:inherit;border:0;cursor:pointer;min-height:31px;padding:0 10px;border-radius:10px;background:var(--tint);color:var(--tint-ink);
   font-weight:600;transition:transform .15s cubic-bezier(.2,.8,.2,1),background .2s}
 button:active{transform:scale(.97)}
 button.on{background:var(--on);color:#fff}
-.seg{display:flex;background:var(--tint);border-radius:14px;padding:3px}
-.seg button{background:transparent;min-height:40px;border-radius:11px}
-.seg button.on{background:#fff;color:var(--tint-ink);box-shadow:0 1px 3px rgba(60,40,20,.15)}
-.rooms button{flex:1 1 auto;padding:0 10px}
+.seg{display:flex;background:var(--tint);border-radius:10px;padding:2px}
+.seg button{background:transparent;min-height:28px;border-radius:8px}
+.seg button.on{background:#fff;color:var(--tint-ink);box-shadow:0 1px 2px rgba(60,40,20,.15)}
+.rooms button{flex:1 1 auto;padding:0 7px}
 .sp{flex:1}
 .sun{flex-wrap:nowrap!important}
-.sun input{flex:1;min-width:50px;height:44px;accent-color:#c98a2b}
-.sun b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
-.foot{margin-top:8px;font-size:10px;color:var(--sub);text-align:center}
+.sun input{flex:1;min-width:35px;height:31px;accent-color:#c98a2b}
+.sun b{min-width:31px;text-align:right;font-variant-numeric:tabular-nums}
+.foot{margin-top:6px;font-size:7px;color:var(--sub);text-align:center}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;max-height:72vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;
   box-shadow:0 -6px 24px rgba(60,40,20,.14);padding:16px 16px max(16px,env(safe-area-inset-bottom));
   transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -56,24 +56,24 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 #joy{position:fixed;left:18px;bottom:150px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.55);
   z-index:4;display:none;touch-action:none}
 #joy i{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:var(--on);opacity:.85}
-#compass{position:fixed;right:12px;z-index:4;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:14px;background:rgba(250,246,240,.85);pointer-events:none}
-#compass .dial{position:relative;width:44px;height:44px;border-radius:50%;background:#fff}
-#compass .dial i{position:absolute;left:20px;top:4px;width:4px;height:18px;border-radius:2px;background:#c0392b;transform-origin:2px 18px}
-#compass .dial span{position:absolute;left:0;right:0;top:-1px;text-align:center;font-size:9px;font-weight:700;color:#c0392b;display:none}
-#compass b{font-size:13px;font-variant-numeric:tabular-nums;min-width:62px}
+#compass{position:fixed;right:8px;z-index:4;display:flex;align-items:center;gap:6px;padding:4px 7px 4px 4px;border-radius:10px;background:rgba(250,246,240,.85);pointer-events:none}
+#compass .dial{position:relative;width:31px;height:31px;border-radius:50%;background:#fff}
+#compass .dial i{position:absolute;left:14px;top:3px;width:3px;height:13px;border-radius:1px;background:#c0392b;transform-origin:1px 13px}
+#compass .dial span{position:absolute;left:0;right:0;top:-1px;text-align:center;font-size:6px;font-weight:700;color:#c0392b;display:none}
+#compass b{font-size:9px;font-variant-numeric:tabular-nums;min-width:43px}
 @media (pointer:coarse){#joy.walk{display:block}}
-.tray{display:none;gap:6px;flex-wrap:wrap;align-content:flex-start;max-height:118px;overflow-y:auto;overscroll-behavior:contain}
+.tray{display:none;gap:4px;flex-wrap:wrap;align-content:flex-start;max-height:83px;overflow-y:auto;overscroll-behavior:contain}
 .tray::-webkit-scrollbar{display:none}
-.tray button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;touch-action:pan-y;padding:0 12px}
-.tray button small{font-size:11px;font-weight:500;color:var(--sub)}
+.tray button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;touch-action:pan-y;padding:0 8px}
+.tray button small{font-size:8px;font-weight:500;color:var(--sub)}
 .fsel{display:none}
 #selN{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.furn #lens,body.furn #bSit,body.furn #bMan{display:none} body.furn .tray{display:flex} body.furn .fsel{display:flex} body.furn .rooms{display:none}
 body.min .bar .row:not(:first-child){display:none!important}
-.bar{padding-right:68px}
-#gear{position:fixed;right:12px;bottom:max(10px,env(safe-area-inset-bottom));z-index:7;width:48px;height:48px;padding:0;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;background:var(--tint);box-shadow:0 1px 4px rgba(60,40,20,.18)}
-#gear svg{width:24px;height:24px}
+.bar{padding-right:48px}
+#gear{position:fixed;right:8px;bottom:max(7px,env(safe-area-inset-bottom));z-index:7;width:34px;height:34px;padding:0;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;background:var(--tint);box-shadow:0 1px 3px rgba(60,40,20,.18)}
+#gear svg{width:17px;height:17px}
 body.noui header,body.noui .bar,body.noui #compass,body.noui #joy,body.noui #sheet{display:none!important}
 @media (prefers-reduced-motion:reduce){#sheet{transition:opacity .2s}button{transition:none}}
 </style>
@@ -55395,6 +55395,12 @@ document.getElementById('bClose').onclick=()=>sheet.classList.remove('open');
 const RAD=.2;
 const hit=(x,z)=>COL.concat(furnCol(),DOORS.filter(d=>!d.open).map(d=>d.col)).some(([a,b,c,d])=>x+RAD>a&&x-RAD<c&&z+RAD>b&&z-RAD<d);
 function moveBy(dx,dz){if(!hit(pos.x+dx,pos.z))pos.x+=dx;if(!hit(pos.x,pos.z+dz))pos.z+=dz}
+// 가구·벽·닫힌 문에 끼었으면 가장 가까운 빈 바닥으로 옮김
+const downRay=new THREE.Raycaster(), DOWN=new THREE.Vector3(0,-1,0);
+const onFloor=(x,z)=>{downRay.set(new THREE.Vector3(x,H-.05,z),DOWN);return downRay.intersectObjects(floors,false).length>0};
+function unstick(){if(!hit(pos.x,pos.z))return;
+  for(let r=.1;r<=4;r+=.1)for(let i=0;i<24;i++){const a=i/24*Math.PI*2,x=pos.x+Math.cos(a)*r,z=pos.z+Math.sin(a)*r;
+    if(!hit(x,z)&&onFloor(x,z)){pos.x=x;pos.z=z;target=null;return}}}
 const cap=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}};   // 이미 떼진 손가락이면 무시
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let drag=null, target=null;
@@ -55578,6 +55584,7 @@ function loop(){const dt=Math.min(clock.getDelta(),.05);
       if(d<.05)target=null;else{const sp=Math.min(d,1.6*dt);const ox=pos.x,oz=pos.z;moveBy(dx/d*sp,dz/d*sp);
         const want=Math.atan2(-dx,-dz);let dy=want-yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));yaw+=dy*Math.min(1,dt*3);
         if(Math.hypot(pos.x-ox,pos.z-oz)<sp*.2)target=null}}
+    if(hit(pos.x,pos.z))unstick();
     pos.y+=((sit?EYE_SIT:EYE)-pos.y)*Math.min(1,dt*8);cam.position.copy(pos);cam.rotation.set(pitch,yaw,0);
   }else orbit.update();
   {const f=new THREE.Vector3();cam.getWorldDirection(f);const b=mode==='furn'?UP:((UP+Math.atan2(f.x,-f.z)*180/Math.PI)%360+360)%360;
