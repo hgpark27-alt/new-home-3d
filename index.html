@@ -55111,10 +55111,10 @@ function wall(x1,y1,x2,y2,t,ops=[]){
       const w=L(B-A)-.06, s=o.side;
       if(hor){box(X(A),Z(c)-t/2-.01,X(A)+.04,Z(c)+t/2+.01,0,o.hi,M.door,false);box(X(B)-.04,Z(c)-t/2-.01,X(B),Z(c)+t/2+.01,0,o.hi,M.door,false);
         box(X(A),Z(c)-t/2-.01,X(B),Z(c)+t/2+.01,o.hi-.04,o.hi,M.door,false);
-        makeDoor(X(A)+.04,Z(c),X(B)-X(A)-.08,0,-s*Math.PI/2,o,[X(A),Z(c)-t/2,X(B),Z(c)+t/2]);
+        makeDoor(o,[X(A)+.04,Z(c),'+x'],[X(B)-.04,Z(c),'-x'],X(B)-X(A)-.08,s>0?'+z':'-z',[X(A),Z(c)-t/2,X(B),Z(c)+t/2]);
       }else{box(X(c)-t/2-.01,Z(A),X(c)+t/2+.01,Z(A)+.04,0,o.hi,M.door,false);box(X(c)-t/2-.01,Z(B)-.04,X(c)+t/2+.01,Z(B),0,o.hi,M.door,false);
         box(X(c)-t/2-.01,Z(A),X(c)+t/2+.01,Z(B),o.hi-.04,o.hi,M.door,false);
-        makeDoor(X(c),Z(A)+.04,Z(B)-Z(A)-.08,-Math.PI/2,s>0?0:Math.PI,o,[X(c)-t/2,Z(A),X(c)+t/2,Z(B)]);}
+        makeDoor(o,[X(c),Z(A)+.04,'+z'],[X(c),Z(B)-.04,'-z'],Z(B)-Z(A)-.08,s>0?'+x':'-x',[X(c)-t/2,Z(A),X(c)+t/2,Z(B)]);}
     }
     cur=o.b;}
   piece(cur,a1+ext,0,H);
@@ -55122,18 +55122,26 @@ function wall(x1,y1,x2,y2,t,ops=[]){
 const win=(a,b,lo,hi,n=2,mid)=>({a,b,lo,hi,kind:'win',n,mid});
 const door=(a,b,side,o={})=>({a,b,lo:0,hi:2.1,kind:'door',side,...o});
 // 문짝: 경첩 기준으로 돌림. 누르면 열고 닫음, 닫힌 문은 못 지나감
-const DOORS=[];
-function makeDoor(px,pz,w,cr,or,o,col){const piv=new THREE.Group();piv.position.set(px,0,pz);
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,o.hi-.02,.04),o.mat||M.door);m.position.set(w/2,(o.hi-.02)/2,0);
-  const k=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,.1),M.steel);k.position.set(w-.08,1.0,0);piv.add(m,k);scene.add(piv);
-  const d={piv,cr,or,open:!o.closed,col};m.userData.door=k.userData.door=d;piv.rotation.y=d.open?or:cr;DOORS.push(d)}
+// 방향: '+x' 동, '-x' 서, '+z' 남(도면 아래), '-z' 북. 닫힌 문짝은 경첩에서 cDir로 뻗고, 열면 oDir로 90° 돈다
+const DOORS=[], ANG={'+x':0,'-z':Math.PI/2,'-x':Math.PI,'+z':-Math.PI/2};
+const turn=(a,b)=>{let t=ANG[b]-ANG[a];while(t>Math.PI)t-=2*Math.PI;while(t<=-Math.PI)t+=2*Math.PI;return ANG[a]+t};
+function leaf(d,px,y0,pz,w,h,th,mat,cDir,oDir,knob){const piv=new THREE.Group();piv.position.set(px,y0,pz);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,th),mat);m.position.set(w/2,h/2,0);piv.add(m);m.userData.door=d;
+  if(knob){const k=new THREE.Mesh(new THREE.BoxGeometry(knob.w,knob.h,th+knob.d),M.steel);k.position.set(w-knob.x,knob.y,0);piv.add(k);k.userData.door=d}
+  scene.add(piv);const p={piv,cr:ANG[cDir],or:turn(cDir,oDir)};piv.rotation.y=d.open?p.or:p.cr;d.parts.push(p)}
+// 방문: o.hinge 'a'(왼쪽·위 끝) | 'b'(오른쪽·아래 끝), o.double 이면 양쪽 경첩 두 짝
+function makeDoor(o,A,B,w,oDir,col){const d={parts:[],open:!o.closed,col},kn={w:.12,h:.025,d:.06,x:.08,y:1.0},h=o.hi-.02,mat=o.mat||M.door;
+  if(o.double){leaf(d,A[0],0,A[1],w/2-.005,h,.04,mat,A[2],oDir,kn);leaf(d,B[0],0,B[1],w/2-.005,h,.04,mat,B[2],oDir,kn)}
+  else{const P=o.hinge==='b'?B:A;leaf(d,P[0],0,P[1],w,h,.04,mat,P[2],oDir,kn)}
+  DOORS.push(d)}
+const setDoor=(d,v,now)=>{d.open=v;if(now)d.parts.forEach(p=>p.piv.rotation.y=v?p.or:p.cr)};
 
 /* 외벽 */
 const TE=.3, TI=.12;   // 바깥벽 30cm(단열 포함), 안쪽 벽 12cm
 wall(178,912,935,912,TE,[win(215,470,.85,2.2,2),win(600,870,.1,2.25,3,.8)]);
 wall(178,912,178,1588,TE,[win(990,1220,.85,2.2,2),win(1340,1560,.85,2.2,2)]);
 wall(178,1588,720,1588,TE);
-wall(720,1420,720,1588,TE,[door(1450,1535,1,{mat:new THREE.MeshStandardMaterial({color:'#8e9195',roughness:.5}),closed:true})]);
+wall(720,1420,720,1588,TE,[door(1450,1535,1,{hinge:'b',mat:new THREE.MeshStandardMaterial({color:'#8e9195',roughness:.5}),closed:true})]);
 wall(720,1420,870,1420,TE);
 wall(870,1270,870,1420,TE);
 wall(880,1270,935,1270,TE);   // 샤워실 남쪽 벽(욕실 동쪽 벽 뒤)
@@ -55143,10 +55151,11 @@ SOLID.forEach(([a,b,c,d])=>pbox(a,b,c,d,0,H,M.wall));
 /* 내벽 */
 wall(545,912,545,1120,TI);
 wall(435,1120,545,1120,TI);
-wall(435,1120,435,1240,TI,[door(1146,1232,1)]);
-wall(178,1240,545,1240,TI,[door(450,535,1)]);
+wall(435,1120,435,1240,TI,[door(1146,1232,-1,{hinge:'b'})]);   // 방1 문: 아래 경첩, 방1 쪽으로
+wall(178,1240,545,1240,TI,[door(450,535,1,{hinge:'b'})]);    // 방2 문: 동쪽 경첩, 방2 쪽으로
+wall(545,1440,545,1588,TI);   // 방2 ↔ 현관 벽 (빠져 있던 벽)
 wall(716,1118,716,1180,TI);   // 가스레인지 옆 벽(주방 끝)
-wall(716,1180,716,1420,TI,[door(1190,1262,1),door(1292,1366,1)]);
+wall(716,1180,716,1420,TI,[door(1190,1262,-1,{double:true}),door(1292,1366,1)]);   // 수납실 양여닫이(복도 쪽), 욕실 문(안쪽)
 wall(716,1180,935,1180,TI);
 wall(716,1270,805,1270,TI);   // 샤워 입구는 805~870 전체
 wall(805,1180,805,1270,TI);
@@ -55232,10 +55241,29 @@ const fx=(px,t,s)=>X(px)+s*t/2, fz=(py,t,s)=>Z(py)+s*t/2;
  const strip=(x,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.16,H),mat);m.position.set(x,H/2,z);m.rotation.y=ry;scene.add(m)};
  strip(Eb-.002,Z(1318),-Math.PI/2); strip(X(880),Z(1180)+iI+.002,0);}
 
-/* 붙박이장 */
-cabinet(X(492),Z(1042),fx(545,TI,-1),Z(1112),0,2.3,M.white,'-x',1);                  // 방1 기둥 아래 수납장
-cabinet(X(318),fz(1240,TI,1),X(440),fz(1240,TI,1)+.6,0,2.3,M.white,'+z',2);         // 방2 옷장
-cabinet(fx(545,TI,1),Z(1446),fx(545,TI,1)+.38,Z(1582),0,2.2,M.white,'+x',3);        // 신발장
+/* 붙박이장 (공식 49C 카탈로그 평면도의 나무색 칸) — 속이 빈 장 + 여닫이 문, 문 누르면 열림 */
+const woodM=new THREE.MeshStandardMaterial({color:'#c9b79c',roughness:.65}), innerM=new THREE.MeshStandardMaterial({color:'#efebe4',roughness:.8});
+function builtin(x0,z0,x1,z1,y0,y1,face,n,inner){const xa=Math.min(x0,x1),xb=Math.max(x0,x1),za=Math.min(z0,z1),zb=Math.max(z0,z1),T=.018;
+  COL.push([xa,za,xb,zb]);occ(xa,za,xb,zb,y1);
+  const ax=face[1]==='x',sg=face[0]==='+'?1:-1,f=ax?(sg>0?xb:xa):(sg>0?zb:za),bk=ax?(sg>0?xa:xb):(sg>0?za:zb);
+  const pn=(a,b,c,d,lo,hi,m=woodM)=>box(a,b,c,d,lo,hi,m,false);
+  if(ax){pn(bk,za,bk+(sg>0?T:-T),zb,y0,y1,innerM);pn(xa,za,xb,za+T,y0,y1);pn(xa,zb-T,xb,zb,y0,y1)}
+  else{pn(xa,bk,xb,bk+(sg>0?T:-T),y0,y1,innerM);pn(xa,za,xa+T,zb,y0,y1);pn(xb-T,za,xb,zb,y0,y1)}
+  pn(xa,za,xb,zb,y1-T,y1);pn(xa,za,xb,zb,y0,y0+.06);
+  const shelf=y=>pn(xa+T,za+T,xb-T,zb-T,y,y+T,innerM);
+  if(inner==='hang'){shelf(y1-.38);const r=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,ax?zb-za-2*T:xb-xa-2*T,12),M.steel);
+    r.rotation[ax?'x':'z']=Math.PI/2;r.position.set(ax?(xa+xb)/2:(xa+xb)/2,y1-.46,(za+zb)/2);scene.add(r)}
+  else for(let y=y0+.06+.32;y<y1-.2;y+=.32)shelf(y);
+  const a0=ax?za:xa,a1=ax?zb:xb,W=(a1-a0)/n,fo=f+sg*.012,oD=face,h=y1-y0-.02,kn={w:.02,h:.3,d:.05,x:.05,y:(y1-y0)>1.2?1.0:h-.2};
+  for(let k=0;k<n;k++){const d={parts:[],open:false,col:[-99,-99,-99,-99]};
+    const hingeA=k<Math.ceil(n/2), s=hingeA?a0+W*k+.002:a0+W*(k+1)-.002, cD=ax?(hingeA?'+z':'-z'):(hingeA?'+x':'-x');
+    leaf(d,ax?fo:s,y0+.01,ax?s:fo,W-.004,h,.02,woodM,cD,oD,kn);DOORS.push(d)}}
+builtin(X(492),Z(1042),fx(545,TI,-1),Z(1112),0,2.3,'-x',2,'hang');                 // 방1 기둥 아래 붙박이장
+builtin(X(318),fz(1240,TI,1),X(440),fz(1240,TI,1)+.6,0,2.3,'+z',2,'hang');          // 방2 붙박이장 (방 사이 벽)
+builtin(fx(545,TI,1),Z(1446),fx(545,TI,1)+.38,Z(1582),0,2.2,'+x',3,'shelf');        // 현관 신발장
+{const E=fx(805,TI,-1),z0=fz(1180,TI,1)+.02,z1=fz(1270,TI,-1)-.02,x0=E-.42;          // 수납실 안 선반(카탈로그 나무색 칸): 철제 기둥 + 5단
+ COL.push([x0,z0,E,z1]);[[x0,z0],[x0,z1-.02],[E-.02,z0],[E-.02,z1-.02]].forEach(([x,z])=>box(x,z,x+.02,z+.02,0,2.0,M.steel,false));
+ for(let k=0;k<5;k++){const y=.15+k*.45;box(x0,z0,E,z1,y,y+.02,woodM,false)}}
 
 /* 가구 */
 /* 사람 170cm */
@@ -55583,7 +55611,7 @@ const markSlot=()=>document.querySelectorAll('#slots button').forEach(b=>b.class
 async function slotLoad(n){slot=n;markSlot();say('불러오는 중');
   try{const r=await fetch(slotUrl(n)+'?t='+Date.now(),{cache:'no-store'});const L=r.ok?await r.json():null;
     if(L&&Array.isArray(L.items)){if(!fd){load(L.items);select(null);updateSun()}
-      if(Array.isArray(L.doors))DOORS.forEach((d,i)=>{if(typeof L.doors[i]==='boolean'){d.open=L.doors[i];d.piv.rotation.y=d.open?d.or:d.cr}});dirty=false;say('저장')}
+      if(Array.isArray(L.doors))DOORS.forEach((d,i)=>{if(typeof L.doors[i]==='boolean')setDoor(d,L.doors[i],true)});dirty=false;say('저장')}
     else{dirty=true;say('저장하기')}   // 빈 칸: 지금 배치를 그대로 두고 손봐서 이 칸에 저장
   }catch(e){say('불러오기 실패')}}
 async function ghLoad(){let n=1;try{const r=await fetch(FBB+'cur.json?t='+Date.now(),{cache:'no-store'});const v=r.ok?await r.json():null;if([1,2,3].includes(v))n=v}catch(e){}
@@ -55679,7 +55707,7 @@ function loop(){const dt=Math.min(clock.getDelta(),.05);
   }else orbit.update();
   {const f=new THREE.Vector3();cam.getWorldDirection(f);const b=mode==='furn'?UP:((UP+Math.atan2(f.x,-f.z)*180/Math.PI)%360+360)%360;
    if(Math.abs(b-lastB)>0.5){lastB=b;needle.style.transform=`rotate(${-b}deg)`;cmpV.textContent=`${DIRS[Math.round(b/45)%8]} ${Math.round(b)}°`}}
-  DOORS.forEach(d=>{const t=d.open?d.or:d.cr;d.piv.rotation.y+=(t-d.piv.rotation.y)*Math.min(1,dt*6)});
+  DOORS.forEach(d=>d.parts.forEach(p=>{const t=d.open?p.or:p.cr;p.piv.rotation.y+=(t-p.piv.rotation.y)*Math.min(1,dt*6)}));
   R.render(scene,vcam());requestAnimationFrame(loop)}
 const DIRS=['북','북동','동','남동','남','남서','서','북서'];let lastB=-99;const needle=document.querySelector('#compass i'),cmpV=document.getElementById('cmpV');
 addEventListener('resize',resize);
