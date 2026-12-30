@@ -100,7 +100,7 @@ body.noui header,body.noui .bar,body.noui #compass,body.noui #joy,body.noui #she
   <div class="row sun"><div class="seg" id="season"><button data-d="355">겨울</button><button data-d="79" class="on">봄·가을</button><button data-d="172">여름</button></div>
     <input type="range" id="hour" min="6" max="19" step="0.25" value="13"><b id="hourV">13:00</b></div>
   <div class="row tray" id="tray"></div>
-  <div class="row fsel"><span id="selN">가구를 끌어다 놓으세요</span><span class="sp"></span><button id="fRot">돌리기</button><button id="fDel">빼기</button><button id="fReset">처음대로</button><button id="fKey">저장 켜기</button></div>
+  <div class="row fsel"><span id="selN">가구를 끌어다 놓으세요</span><span class="sp"></span><button id="fRot">돌리기</button><button id="fDel">빼기</button><button id="fReset">처음대로</button><button id="fKey">저장</button></div>
   <div class="row rooms" id="rooms"></div>
   <div class="foot">© Rodrigo IT Solutions. All rights reserved.</div>
 </div>
@@ -55500,29 +55500,17 @@ function addItem(t,x,z,r=0){const it={id:++uid,t,x,z,r,g:model(t)};it.g.traverse
 function removeItem(it){fGroup.remove(it.g);it.g.traverse(o=>{const i=ARROWS.indexOf(o);if(i>=0)ARROWS.splice(i,1)});items=items.filter(o=>o!==it);if(sel===it)select(null)}
 function select(it){sel=it;showSel();const n=document.getElementById('selN');if(n)n.textContent=it?`${CAT[it.t].n} ${Math.round(CAT[it.t].w*100)}×${Math.round(CAT[it.t].d*100)}`:'가구를 끌어다 놓으세요';
   ['fRot','fDel'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=!it;if(b)b.style.opacity=it?1:.4})}
-// 가구 배치는 GitHub 저장소의 layout.json 하나에 저장 (폰·PC·한 파일 버전 모두 같은 배치)
-// 읽기는 열쇠 없이, 쓰기는 이 기기에 넣어 둔 GitHub 열쇠(토큰)로
-const GH='https://api.github.com/repos/hgpark27-alt/new-home-3d/contents/layout.json';
-let ghSha=null, ghT=0;
-const tok=()=>{try{return localStorage.getItem('ghTok')||''}catch(_){return ''}};
+// 가구 배치는 Firebase(actionitem-hg27 실시간 DB)의 방 하나(/u/newhome3d_93937a94664d)에 저장: 폰·PC·한 파일 버전 모두 같은 배치, 열쇠 없음
+const FB='https://actionitem-hg27-default-rtdb.asia-southeast1.firebasedatabase.app/u/newhome3d_93937a94664d/layout.json';
+let ghT=0;
 const say=t=>{const b=document.getElementById('fKey');if(b)b.textContent=t};
-const hdr=()=>{const h={Accept:'application/vnd.github+json'};if(tok())h.Authorization='Bearer '+tok();return h};
-const b64e=x=>btoa(unescape(encodeURIComponent(x))), b64d=x=>decodeURIComponent(escape(atob(x.replace(/\s/g,''))));
-const ghGet=()=>fetch(GH+'?ref=main&t='+Date.now(),{headers:hdr(),cache:'no-store'});
-async function ghLoad(){try{const r=await ghGet();if(!r.ok){say(tok()?'저장 켜짐':'저장 켜기');return}
-  const j=await r.json();ghSha=j.sha;const L=JSON.parse(b64d(j.content));
-  if(Array.isArray(L.items)&&!fd){load(L.items);select(null);updateSun()}say(tok()?'불러옴':'저장 켜기')}catch(e){say(tok()?'불러오기 실패':'저장 켜기')}}
-function save(){if(!tok())return;clearTimeout(ghT);say('저장 중');ghT=setTimeout(()=>ghPut(0),2000)}
-async function ghPut(retry){const body=JSON.stringify({items:items.map(it=>({t:it.t,x:+it.x.toFixed(3),z:+it.z.toFixed(3),r:it.r}))});
-  try{const r=await fetch(GH,{method:'PUT',headers:hdr(),body:JSON.stringify({message:'가구 배치 저장',content:b64e(body),sha:ghSha||undefined,branch:'main'})});
-    if((r.status===409||r.status===422)&&!retry){const g=await ghGet();if(g.ok)ghSha=(await g.json()).sha;return ghPut(1)}
-    if(r.status===401||r.status===403||r.status===404){say('열쇠 확인');return}
-    if(!r.ok){say('저장 실패');return}
-    ghSha=(await r.json()).content.sha;const d=new Date();say('저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}
-  catch(e){say('저장 실패')}}
-document.getElementById('fKey').onclick=()=>{const v=prompt('GitHub 열쇠(토큰)를 붙여 넣으세요. 이 기기에만 보관됩니다. 비우고 확인하면 지워집니다.',tok());if(v===null)return;
-  try{v.trim()?localStorage.setItem('ghTok',v.trim()):localStorage.removeItem('ghTok')}catch(_){}
-  if(tok()){say('저장 중');ghPut(0)}else say('저장 켜기')};
+async function ghLoad(){try{const r=await fetch(FB+'?t='+Date.now(),{cache:'no-store'});const L=r.ok?await r.json():null;
+  if(L&&Array.isArray(L.items)&&!fd){load(L.items);select(null);updateSun()}say('저장')}catch(e){say('불러오기 실패')}}
+function save(){clearTimeout(ghT);say('저장 중');ghT=setTimeout(fbPut,1500)}
+async function fbPut(){const body=JSON.stringify({items:items.map(it=>({t:it.t,x:+it.x.toFixed(3),z:+it.z.toFixed(3),r:it.r}))});
+  try{const r=await fetch(FB,{method:'PUT',headers:{'Content-Type':'application/json'},body});if(!r.ok){say('저장 실패');return}
+    const d=new Date();say('저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch(e){say('저장 실패')}}
+document.getElementById('fKey').onclick=()=>{clearTimeout(ghT);say('저장 중');fbPut()};
 function defaults(){const dx=(X(378)+X(486))/2, dz=fz(912,TE,1)+.3;
   return [{t:'desk120',x:dx,z:dz,r:0},{t:'chairO',x:dx,z:dz+.7,r:0},{t:'bedK',x:fx(178,TE,1)+1.02,z:Z(1452),r:1}]}
 function load(list){[...items].forEach(removeItem);list.forEach(o=>CAT[o.t]&&addItem(o.t,o.x,o.z,o.r||0))}
